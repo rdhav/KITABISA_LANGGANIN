@@ -66,8 +66,6 @@ users
 | `subscriptions` | Data langganan | `id`, `user_id`, `category_id`, `payment_method_id`, `price`, `billing_cycle`, `next_due_date`, `status` |
 | `payments` | Riwayat transaksi | `id`, `user_id`, `subscription_id`, `payment_method_id`, `amount`, `paid_at` |
 
-Dokumentasi kebutuhan lengkap tersedia di [`PRD_Langganin.md`](PRD_Langganin.md).
-
 ---
 
 ## Struktur Folder Utama
@@ -84,8 +82,7 @@ langganin/
 │   ├── layouts/              # app.blade.php (master layout)
 │   └── ...                   # Blade views (auth, profile, dashboard, CRUD)
 ├── routes/
-│   └── web.php               # Definisi rute aplikasi
-└── PRD_Langganin.md          # Product Requirements Document
+    └── web.php               # Definisi rute aplikasi
 ```
 
 ---
