@@ -1,58 +1,169 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# Langganin
+### Website Pencatat Langganan Digital Berbasis Laravel & MySQL
 
-## About Laravel
+*Catat langganan rutin, pantau jatuh tempo, hitung pengeluaran bulanan/tahunan secara otomatis, dan kelola riwayat pembayaran tanpa integrasi pihak ketiga.*
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Laravel](https://img.shields.io/badge/Laravel-11%20%2F%2012-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-langganin__db-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+![Chart.js](https://img.shields.io/badge/Chart.js-Analytics-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+[Fitur Utama](#fitur-utama) • [Arsitektur & Database](#arsitektur--database) • [Cara Menjalankan](#cara-menjalankan-lokal) • [Pembagian Tim](#pembagian-tugas-tim) • [Aturan Commit](#aturan-commit-git)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+</div>
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Tentang Proyek
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Langganin** adalah Aplikasi yang dirancang untuk membantu pengguna individu mengelola tagihan berlangganan digital (seperti *streaming*, musik, penyimpanan *cloud*, atau aplikasi produktivitas) secara terstruktur per akun.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## Fitur Utama
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Autentikasi & Isolasi Data Per Akun:** Register, login, dan logout berbasis session (`session('user_id')`) dengan hashing password; seluruh data terpisah per pengguna.
+- **Edit Akun Terpadu (1 Halaman):** Perbarui **Nama Lengkap**, **Email**, dan **Password (opsional)** dengan verifikasi password lama hanya saat mengganti sandi.
+- **Dashboard Ringkas:** Total pengeluaran bulanan (konversi langganan tahunan `/ 12`), estimasi tahunan, jumlah langganan aktif, serta indikator jatuh tempo (`H-3` dan `Terlambat`).
+- **Manajemen Data Master:** CRUD **Kategori** (`categories`) dan **Metode Pembayaran** (`payment_methods`, seperti bank & e-wallet).
+- **Manajemen Langganan (`subscriptions`):** Tambah, edit, hapus, filter status (`active` / `inactive`), dan lihat detail langganan melalui modal.
+- **Transaksi Pembayaran (`payments`):** Nominal terisi otomatis dari harga langganan, diproses menggunakan `DB::transaction` untuk menyimpan riwayat sekaligus memajukan `next_due_date` (`+1 bulan` / `+1 tahun`).
+- **Analitik & Laporan:** Visualisasi pengeluaran per kategori dan per bulan menggunakan **Chart.js**, lengkap dengan sorotan layanan berbiaya tertinggi.
 
-```bash
-composer require laravel/boost --dev
+---
 
-php artisan boost:install
+## Tech Stack
+
+| Kategori | Teknologi | Keterangan |
+| :--- | :--- | :--- |
+| **Backend** | Laravel (PHP 8.2/8.3+) | Routing, Controllers, Eloquent ORM, Migrations, Seeders |
+| **Database** | MySQL (`langganin_db`) | Dijalankan via XAMPP / Laragon |
+| **Frontend** | Blade + Bootstrap 5 (CDN) | Layout responsif, form, alert, dan modal |
+| **Visualisasi** | Chart.js | Grafik pengeluaran bulanan & per kategori |
+| **Version Control** | Git & GitHub | Conventional Commits |
+
+---
+
+## Arsitektur & Database
+
+Aplikasi menerapkan 5 tabel utama yang saling berelasi per `user_id`:
+
+```text
+users
+ ├── categories        (1:N) ──┐
+ ├── payment_methods   (1:N) ──┼──► subscriptions (1:N) ──► payments
+ └── subscriptions     (1:N) ──┘
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+| Tabel | Peran | Kolom Kunci |
+| :--- | :--- | :--- |
+| `users` | Akun pengguna | `id`, `name`, `email`, `password` |
+| `categories` | Master kategori | `id`, `user_id`, `name` |
+| `payment_methods` | Master metode bayar | `id`, `user_id`, `name`, `type`, `account_note` |
+| `subscriptions` | Data langganan | `id`, `user_id`, `category_id`, `payment_method_id`, `price`, `billing_cycle`, `next_due_date`, `status` |
+| `payments` | Riwayat transaksi | `id`, `user_id`, `subscription_id`, `payment_method_id`, `amount`, `paid_at` |
 
-## Contributing
+Dokumentasi kebutuhan lengkap tersedia di [`PRD_Langganin.md`](PRD_Langganin.md).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Struktur Folder Utama
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```text
+langganin/
+├── app/
+│   ├── Http/Controllers/     # AuthController, ProfileController, CRUD Controllers
+│   └── Models/               # User, Category, PaymentMethod, Subscription, Payment
+├── database/
+│   ├── migrations/           # Skema tabel langganin_db
+│   └── seeders/              # DatabaseSeeder (data uji coba awal)
+├── resources/views/
+│   ├── layouts/              # app.blade.php (master layout)
+│   └── ...                   # Blade views (auth, profile, dashboard, CRUD)
+├── routes/
+│   └── web.php               # Definisi rute aplikasi
+└── PRD_Langganin.md          # Product Requirements Document
+```
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Cara Menjalankan Lokal
 
-## License
+### Prasyarat
+- **PHP** `8.2` atau `8.3+`
+- **Composer**
+- **MySQL** (XAMPP)
+- **Git**
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Langkah Instalasi
+
+1. **Clone repository**
+   ```bash
+   git clone <URL_REPOSITORY_KAMU> langganin
+   cd langganin
+   ```
+
+2. **Install dependensi PHP**
+   ```bash
+   composer install
+   ```
+
+3. **Siapkan file lingkungan (`.env`)**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. **Konfigurasi database di `.env`**
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=langganin_db
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+5. **Jalankan migrasi & seeder**
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+   > Pastikan service **MySQL** di XAMPP sudah menyala. Jika database `langganin_db` belum ada, buat terlebih dahulu di phpMyAdmin atau ikuti prompt konfirmasi Laravel.
+
+6. **Jalankan server pengembangan**
+   ```bash
+   php artisan serve
+   ```
+   Buka `http://127.0.0.1:8000` di browser.
+
+### Akun Uji Coba (Seeder)
+- **Email:** `alvin@langganin.test`
+- **Password:** `password123`
+
+---
+
+## Aturan Commit Git
+
+Tim menggunakan standar **Conventional Commits** agar riwayat perubahan rapi dan mudah ditelusuri:
+
+- `feat`: fitur baru untuk pengguna
+- `fix`: perbaikan bug
+- `docs`: perubahan dokumentasi (`README.md`, `PRD_Langganin.md`, dll.)
+- `style`: format kode, tanpa mengubah logika
+- `refactor`: merapikan kode tanpa ubah perilaku
+- `test`: menambah atau merapikan test
+- `chore`: tugas pendukung (config, migrasi awal, seeder)
+- `perf`: peningkatan performa
+- `build`: perubahan build atau dependensi (`composer.json`, `package.json`)
+- `ci`: perubahan CI/CD
+- `revert`: membatalkan commit sebelumnya
+
+Contoh:
+```bash
+git commit -m "docs: add complete GitHub README for Langganin"
+```
+
+---
