@@ -40,7 +40,7 @@
 | Kategori | Teknologi | Keterangan |
 | :--- | :--- | :--- |
 | **Backend** | Laravel (PHP 8.2/8.3+) | Routing, Controllers, Eloquent ORM, Migrations, Seeders |
-| **Database** | MySQL (`langganin_db`) | Dijalankan via XAMPP / Laragon |
+| **Database** | MySQL (`db_langganin`) | Dijalankan via XAMPP / Laragon |
 | **Frontend** | Blade + Bootstrap 5 (CDN) | Layout responsif, form, alert, dan modal |
 | **Visualisasi** | Chart.js | Grafik pengeluaran bulanan & per kategori |
 | **Version Control** | Git & GitHub | Conventional Commits |
@@ -76,7 +76,7 @@ langganin/
 │   ├── Http/Controllers/     # AuthController, ProfileController, CRUD Controllers
 │   └── Models/               # User, Category, PaymentMethod, Subscription, Payment
 ├── database/
-│   ├── migrations/           # Skema tabel langganin_db
+│   ├── migrations/           # Skema tabel db_langganin
 │   └── seeders/              # DatabaseSeeder (data uji coba awal)
 ├── resources/views/
 │   ├── layouts/              # app.blade.php (master layout)
@@ -119,7 +119,7 @@ langganin/
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
    DB_PORT=3306
-   DB_DATABASE=langganin_db
+   DB_DATABASE=db_langganin
    DB_USERNAME=root
    DB_PASSWORD=
    ```
@@ -128,7 +128,7 @@ langganin/
    ```bash
    php artisan migrate:fresh --seed
    ```
-   > Pastikan service **MySQL** di XAMPP sudah menyala. Jika database `langganin_db` belum ada, buat terlebih dahulu di phpMyAdmin atau ikuti prompt konfirmasi Laravel.
+   > Pastikan service **MySQL** di XAMPP sudah menyala. Jika database `db_langganin` belum ada, buat terlebih dahulu di phpMyAdmin atau ikuti prompt konfirmasi Laravel.
 
 6. **Jalankan server pengembangan**
    ```bash
