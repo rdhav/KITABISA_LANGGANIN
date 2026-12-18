@@ -1,6 +1,6 @@
 <div align="center">
 
-# Langganin
+# LANGGANIN
 ### Website Pencatat Langganan Digital Berbasis Laravel & MySQL
 
 *Catat langganan rutin, pantau jatuh tempo, hitung pengeluaran bulanan/tahunan secara otomatis, dan kelola riwayat pembayaran tanpa integrasi pihak ketiga.*
