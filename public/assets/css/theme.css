@@ -1,0 +1,64 @@
+:root {
+    --bg-main: #111214;
+    --bg-card: #1a1c20;
+    --bg-card-hover: #22252b;
+    --border-subtle: #2a2d34;
+    --border-hover: #3e434d;
+    --text-primary: #eaecef;
+    --text-muted: #8e95a2;
+    --accent-amber: #f5a623;
+    --accent-amber-hover: #e0961f;
+    --status-active: #34d399;
+    --status-active-bg: rgba(52, 211, 153, 0.14);
+    --status-danger: #f87171;
+    --status-danger-bg: rgba(248, 113, 113, 0.14);
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: "Inter", sans-serif;
+}
+
+.btn-amber {
+    background-color: var(--accent-amber);
+    color: #111214;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.4rem;
+    transition: all 0.2s ease;
+}
+
+.btn-amber:hover {
+    background-color: var(--accent-amber-hover);
+    color: #111214;
+    transform: translateY(-1px);
+}
+
+.btn-ghost {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.6rem 1.4rem;
+    transition: all 0.2s ease;
+}
+
+.btn-ghost:hover {
+    border-color: var(--border-hover);
+    background-color: var(--bg-card-hover);
+    color: #ffffff;
+}
+
+*::-webkit-scrollbar {
+    display: none !important;
+}
+
+* {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+}
+
+

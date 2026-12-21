@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name', 50);
+            $table->string('color', 7)->default('#F5A623');
             $table->timestamps();
         });
     }

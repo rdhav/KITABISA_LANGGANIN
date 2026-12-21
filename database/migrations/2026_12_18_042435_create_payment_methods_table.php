@@ -15,7 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name', 50);
-            $table->enum('type', ['bank', 'e-wallet']);
+            $table->string('type', 20);
+            $table->string('logo', 500)->nullable();
             $table->string('account_note', 100)->nullable();
             $table->timestamps();
         });

@@ -17,12 +17,12 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained()->restrictOnDelete();
             $table->foreignId('payment_method_id')->constrained()->restrictOnDelete();
             $table->string('name', 100);
-            $table->decimal('price', 12, 2);
-            $table->enum('billing_cycle', ['monthly', 'yearly']);
+            $table->string('logo', 500)->nullable();
+            $table->unsignedInteger('price');
+            $table->string('billing_cycle', 10);
             $table->date('start_date');
             $table->date('next_due_date');
-            $table->enum('status', ['active', 'inactive'])->default('active');
-            $table->text('notes')->nullable();
+            $table->string('status', 10)->default('aktif');
             $table->timestamps();
         });
     }
