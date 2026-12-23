@@ -1,0 +1,274 @@
+/* Sidebar */
+.sidebar {
+    width: 264px;
+    min-width: 264px;
+    flex-shrink: 0;
+    height: 100vh;
+    background: var(--bg-card);
+    border-right: 1px solid var(--border-subtle);
+    position: fixed;
+    top: 0;
+    left: 0;
+    overflow-y: auto;
+    z-index: 1030;
+}
+
+.app-main {
+    margin-left: 264px;
+    min-width: 0;
+    min-height: 100vh;
+}
+
+.menu-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.menu-link:hover {
+    color: var(--text-primary);
+    background: var(--bg-card-hover);
+}
+
+.menu-link.active {
+    background: rgba(245, 166, 35, 0.14);
+    color: var(--accent-amber);
+}
+
+/* Kartu, form, dan alert */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+}
+
+.form-control,
+.form-select {
+    background: var(--bg-main);
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+    border-radius: 10px;
+    min-height: 46px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background: var(--bg-main);
+    color: var(--text-primary);
+    border-color: var(--accent-amber);
+    box-shadow: none;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.alert-success {
+    background: var(--status-active-bg);
+    color: var(--status-active);
+    border: 0;
+}
+
+.alert-danger {
+    background: var(--status-danger-bg);
+    color: var(--status-danger);
+    border: 0;
+}
+
+/* Teks dan tautan kecil */
+.text-soft {
+    color: var(--text-muted) !important;
+}
+
+.link-amber {
+    color: var(--accent-amber);
+    font-weight: 600;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 0;
+}
+
+.link-bad {
+    color: var(--status-danger);
+    font-weight: 600;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 0;
+}
+
+.badge-soft {
+    background: var(--border-subtle);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.icon-tile {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.row-item + .row-item {
+    border-top: 1px solid var(--border-subtle);
+}
+
+/* Logo dari link gambar */
+.logo-img {
+    border-radius: 50%;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #111214;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.logo-empty {
+    background: var(--border-subtle);
+    color: var(--text-muted);
+    padding: 0;
+}
+
+.logo-stack {
+    display: flex;
+}
+
+.logo-stack .logo-img {
+    border: 2px solid var(--bg-card);
+    margin-left: -10px;
+}
+
+.logo-stack .logo-img:first-child {
+    margin-left: 0;
+}
+
+/* Pilihan warna kategori */
+.swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.btn-check:checked + .swatch {
+    outline: 3px solid var(--text-primary);
+    outline-offset: 2px;
+}
+
+/* Kartu metode pembayaran */
+.wallet {
+    border-radius: 20px;
+    color: #fff;
+    padding: 22px 26px;
+}
+
+.wallet-bank {
+    background: linear-gradient(135deg, #0a3d78, #0060af);
+}
+
+.wallet-ewallet {
+    background: linear-gradient(135deg, #00798f, #00aed6);
+}
+
+.wallet a,
+.wallet button {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 0;
+}
+
+.navbar-logo {
+    height: 32px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+    margin-top: -10px;
+}
+
+/* Pill filter kategori */
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    min-height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.pill:hover {
+    border-color: var(--border-hover);
+    color: #fff;
+}
+
+.pill.active {
+    background: var(--accent-amber);
+    border-color: var(--accent-amber);
+    color: #111214;
+}
+
+/* Chip kategori dan titik warna */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* Badge status aktif */
+.badge-active {
+    background: var(--status-active-bg);
+    color: var(--status-active);
+}
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        overflow-y: visible;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .app-main {
+        margin-left: 0;
+    }
+}

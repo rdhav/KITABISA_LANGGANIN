@@ -20,6 +20,14 @@ body {
     font-family: "Inter", sans-serif;
 }
 
+.brand-logo {
+    height: 34px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+    margin-top: -10px;
+}
+
 .btn-amber {
     background-color: var(--accent-amber);
     color: #111214;
@@ -56,9 +64,9 @@ body {
     display: none !important;
 }
 
-* {
+*,
+*::before,
+*::after {
     -ms-overflow-style: none !important;
     scrollbar-width: none !important;
 }
-
-

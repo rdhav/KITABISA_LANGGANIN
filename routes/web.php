@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,3 +23,22 @@ Route::get('/profile/edit', [AuthController::class, 'editProfile'])->name('profi
 Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
 Route::put('/profile/password', [AuthController::class, 'updatePassword'])->name('profile.password');
 Route::delete('/profile', [AuthController::class, 'destroyAccount'])->name('profile.destroy');
+
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::post('/categories', [CategoryController::class, 'store']);
+Route::get('/categories/{id}/edit', [CategoryController::class, 'edit']);
+Route::put('/categories/{id}', [CategoryController::class, 'update']);
+Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
+
+Route::get('/payment-methods', [PaymentMethodController::class, 'index']);
+Route::post('/payment-methods', [PaymentMethodController::class, 'store']);
+Route::get('/payment-methods/{id}/edit', [PaymentMethodController::class, 'edit']);
+Route::put('/payment-methods/{id}', [PaymentMethodController::class, 'update']);
+Route::delete('/payment-methods/{id}', [PaymentMethodController::class, 'destroy']);
+
+Route::get('/subscriptions', [SubscriptionController::class, 'index']);
+Route::get('/subscriptions/create', [SubscriptionController::class, 'create']);
+Route::post('/subscriptions', [SubscriptionController::class, 'store']);
+Route::get('/subscriptions/{id}/edit', [SubscriptionController::class, 'edit']);
+Route::put('/subscriptions/{id}', [SubscriptionController::class, 'update']);
+Route::delete('/subscriptions/{id}', [SubscriptionController::class, 'destroy']);

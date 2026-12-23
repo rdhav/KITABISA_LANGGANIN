@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('subscription_id')->constrained()->cascadeOnDelete();
             $table->foreignId('payment_method_id')->constrained()->restrictOnDelete();
-            $table->decimal('amount', 12, 2);
+            $table->unsignedInteger('amount');
             $table->date('paid_at');
             $table->string('notes', 255)->nullable();
             $table->timestamps();
