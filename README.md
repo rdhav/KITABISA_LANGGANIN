@@ -5,13 +5,14 @@
 
 *Catat langganan rutin, pantau jatuh tempo, hitung pengeluaran bulanan/tahunan secara otomatis, dan kelola riwayat pembayaran tanpa integrasi pihak ketiga.*
 
-![Laravel](https://img.shields.io/badge/Laravel-11%20%2F%2012-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
-![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-db__langganin-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
 ![Chart.js](https://img.shields.io/badge/Chart.js-Analytics-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)
+![AOS](https://img.shields.io/badge/AOS-Animations-1F6FEB?style=for-the-badge)
 
-[Fitur Utama](#fitur-utama) • [Arsitektur & Database](#arsitektur--database) • [Cara Menjalankan](#cara-menjalankan-lokal) • [Pembagian Tim](#pembagian-tugas-tim) • [Aturan Commit](#aturan-commit-git)
+[Fitur Utama](#fitur-utama) • [Tech Stack](#tech-stack) • [Arsitektur & Database](#arsitektur--database) • [Struktur Folder](#struktur-folder-utama) • [Cara Menjalankan](#cara-menjalankan-lokal) • [Aturan Commit](#aturan-commit-git)
 
 </div>
 
@@ -19,19 +20,24 @@
 
 ## Tentang Proyek
 
-**Langganin** adalah Aplikasi yang dirancang untuk membantu pengguna individu mengelola tagihan berlangganan digital (seperti *streaming*, musik, penyimpanan *cloud*, atau aplikasi produktivitas) secara terstruktur per akun.
+**Langganin** adalah aplikasi web pencatat langganan digital yang dirancang untuk membantu pengguna individu mengelola tagihan berlangganan rutin (seperti *streaming*, musik, penyimpanan *cloud*, atau aplikasi produktivitas) secara terstruktur per akun.
+
+Kode **Models**, **Controllers**, dan **Views** disusun secara sederhana dan eksplisit agar alur MVC, autentikasi *session* manual, validasi, operasi CRUD, serta transaksi database mudah dipahami saat presentasi dan *live coding*.
 
 ---
 
 ## Fitur Utama
 
-- **Autentikasi & Isolasi Data Per Akun:** Register, login, dan logout berbasis session (`session('user_id')`) dengan hashing password; seluruh data terpisah per pengguna.
-- **Edit Akun Terpadu (1 Halaman):** Perbarui **Nama Lengkap**, **Email**, dan **Password (opsional)** dengan verifikasi password lama hanya saat mengganti sandi.
-- **Dashboard Ringkas:** Total pengeluaran bulanan (konversi langganan tahunan `/ 12`), estimasi tahunan, jumlah langganan aktif, serta indikator jatuh tempo (`H-3` dan `Terlambat`).
-- **Manajemen Data Master:** CRUD **Kategori** (`categories`) dan **Metode Pembayaran** (`payment_methods`, seperti bank & e-wallet).
-- **Manajemen Langganan (`subscriptions`):** Tambah, edit, hapus, filter status (`active` / `inactive`), dan lihat detail langganan melalui modal.
-- **Transaksi Pembayaran (`payments`):** Nominal terisi otomatis dari harga langganan, diproses menggunakan `DB::transaction` untuk menyimpan riwayat sekaligus memajukan `next_due_date` (`+1 bulan` / `+1 tahun`).
-- **Analitik & Laporan:** Visualisasi pengeluaran per kategori dan per bulan menggunakan **Chart.js**, lengkap dengan sorotan layanan berbiaya tertinggi.
+- **Autentikasi & Isolasi Data Per Akun:** Register, login (menggunakan method *raw query* berparameter `User::findByEmail()` di Model), dan logout berbasis *session* manual (`session('user_id')`). Password baru di-hash dengan `Hash::make()`, sedangkan login tetap mendukung pengecekan password *hash* maupun akun lama teks biasa. Seluruh data terpisah per pengguna.
+- **Edit Profil, Ganti Password & Hapus Akun (1 Halaman):** Melalui `/profile/edit` (`edit-profile.blade.php`), pengguna memiliki 3 form terpisah:
+  - **Edit Profil (`PUT /profile`):** Ubah nama lengkap dan email (dengan pengecekan `unique` yang mengecualikan akun sendiri).
+  - **Ganti Kata Sandi (`PUT /profile/password`):** Verifikasi password lama dan konfirmasi password baru sebelum disimpan dalam bentuk *hash*.
+  - **Hapus Akun (`DELETE /profile`):** Konfirmasi sebelum menghapus akun beserta seluruh data terkait (`cascadeOnDelete`).
+- **Dashboard Ringkas:** Menampilkan total pengeluaran bulanan (tagihan tahunan dibagi 12), estimasi tahunan, jumlah langganan aktif & nonaktif, **Jadwal Pembayaran** 7 hari ke depan (indikator `Terlambat`, `Hari ini`, dan `X hari lagi`), grafik donat per kategori, 6 kartu langganan terbaru, 5 riwayat pembayaran terakhir, serta grafik batang pembayaran 6 bulan terakhir.
+- **Manajemen Data Master:** CRUD **Kategori** (`categories`: nama & pilihan warna badge) dan **Metode Pembayaran** (`payment_methods`: nama, jenis `bank`/`e-wallet`, link gambar logo, dan catatan akun). Data yang masih dipakai langganan atau riwayat pembayaran tidak dapat dihapus.
+- **Manajemen Langganan (`subscriptions`):** Tambah, edit, hapus dengan konfirmasi, **filter berdasarkan kategori (`pill`)**, **pencarian nama layanan (`q`)**, status (`aktif` / `nonaktif`), pratinjau langsung saat mengisi form, serta 3 pembayaran terakhir di halaman edit.
+- **Transaksi Pembayaran (`payments`):** Nominal dan metode pembayaran terisi otomatis dari langganan aktif yang dipilih lengkap dengan pratinjau tanggal jatuh tempo berikutnya. Penyimpanan diproses dalam transaksi database (`DB::beginTransaction()` / `DB::commit()` / `DB::rollBack()`) agar penyimpanan riwayat dan pembaruan `next_due_date` (`+1 bulan` / `+1 tahun`) berjalan aman bersamaan.
+- **Analitik & Laporan (`/analytics`):** Visualisasi pembayaran 6 bulan terakhir (dengan sorotan bulan tertinggi), grafik donat pengeluaran bulanan per kategori menggunakan **Chart.js**, serta daftar 5 langganan termahal per bulan lengkap dengan *progress bar*.
 
 ---
 
@@ -39,10 +45,11 @@
 
 | Kategori | Teknologi | Keterangan |
 | :--- | :--- | :--- |
-| **Backend** | Laravel (PHP 8.2/8.3+) | Routing, Controllers, Eloquent ORM, Migrations, Seeders |
+| **Backend** | Laravel 13 (PHP 8.3+) | Routing, Controllers, Eloquent ORM sederhana (`$table`), *Raw Query* di Model, Migrations, Seeders |
 | **Database** | MySQL (`db_langganin`) | Dijalankan via XAMPP / Laragon |
-| **Frontend** | Blade + Bootstrap 5 (CDN) | Layout responsif, form, alert, dan modal |
-| **Visualisasi** | Chart.js | Grafik pengeluaran bulanan & per kategori |
+| **Frontend** | Blade + Bootstrap 5.3 & Bootstrap Icons (CDN) | Layout responsif tema gelap, form, alert, tabel, *progress bar*, dan konfirmasi hapus |
+| **Animasi & Font** | AOS 2.3.4 & Google Font (Inter) | Animasi masuk (*scroll/load animation*) dan tipografi |
+| **Visualisasi** | Chart.js 4.4 | Grafik batang 6 bulan & grafik donat per kategori |
 | **Version Control** | Git & GitHub | Conventional Commits |
 
 ---
@@ -61,10 +68,12 @@ users
 | Tabel | Peran | Kolom Kunci |
 | :--- | :--- | :--- |
 | `users` | Akun pengguna | `id`, `name`, `email`, `password` |
-| `categories` | Master kategori | `id`, `user_id`, `name` |
-| `payment_methods` | Master metode bayar | `id`, `user_id`, `name`, `type`, `account_note` |
-| `subscriptions` | Data langganan | `id`, `user_id`, `category_id`, `payment_method_id`, `price`, `billing_cycle`, `next_due_date`, `status` |
-| `payments` | Riwayat transaksi | `id`, `user_id`, `subscription_id`, `payment_method_id`, `amount`, `paid_at` |
+| `categories` | Master kategori | `id`, `user_id`, `name`, `color` |
+| `payment_methods` | Master metode bayar | `id`, `user_id`, `name`, `type`, `logo`, `account_note` |
+| `subscriptions` | Data langganan | `id`, `user_id`, `category_id`, `payment_method_id`, `name`, `logo`, `price`, `billing_cycle`, `start_date`, `next_due_date`, `status` |
+| `payments` | Riwayat transaksi | `id`, `user_id`, `subscription_id`, `payment_method_id`, `amount`, `paid_at`, `notes` |
+
+> **Aturan Relasi:** Data milik `user` menggunakan `cascadeOnDelete()` (menghapus akun ikut menghapus seluruh datanya). Menghapus `subscription` juga ikut menghapus `payments` terkait (`cascadeOnDelete()`). Sementara `category` dan `payment_method` dilindungi dengan `restrictOnDelete()` dan pengecekan di Controller agar tidak bisa dihapus saat masih digunakan.
 
 ---
 
@@ -73,16 +82,34 @@ users
 ```text
 langganin/
 ├── app/
-│   ├── Http/Controllers/     # AuthController, ProfileController, CRUD Controllers
-│   └── Models/               # User, Category, PaymentMethod, Subscription, Payment
+│   ├── Http/Controllers/
+│   │   ├── AuthController.php           # Login, register, logout, edit profil, ganti password, hapus akun
+│   │   ├── DashboardController.php      # Ringkasan pengeluaran, jatuh tempo, & data grafik dashboard
+│   │   ├── CategoryController.php       # CRUD kategori
+│   │   ├── PaymentMethodController.php  # CRUD metode pembayaran
+│   │   ├── SubscriptionController.php   # CRUD langganan + filter kategori & pencarian
+│   │   ├── PaymentController.php        # Riwayat & transaksi catat pembayaran (beginTransaction/commit/rollBack)
+│   │   └── AnalyticsController.php      # Analitik 6 bulan, kategori, & 5 langganan termahal
+│   └── Models/                          # User (dengan findByEmail), Category, PaymentMethod, Subscription, Payment
 ├── database/
-│   ├── migrations/           # Skema tabel db_langganin
-│   └── seeders/              # DatabaseSeeder (data uji coba awal)
+│   ├── migrations/                      # Skema tabel db_langganin
+│   └── seeders/                         # DatabaseSeeder, CategorySeeder, PaymentMethodSeeder, SubscriptionSeeder, PaymentSeeder
+├── public/
+│   └── assets/                          # Custom CSS (theme.css, app.css) & gambar logo/hero
 ├── resources/views/
-│   ├── layouts/              # app.blade.php (master layout)
-│   └── ...                   # Blade views (auth, profile, dashboard, CRUD)
-├── routes/
-    └── web.php               # Definisi rute aplikasi
+│   ├── layouts/                         # auth.blade.php & dashboard.blade.php
+│   ├── partials/                        # logo, bar-chart, doughnut-chart
+│   ├── auth/                            # login.blade.php & register.blade.php
+│   ├── categories/                      # index.blade.php & edit.blade.php
+│   ├── payment-methods/                 # index.blade.php & edit.blade.php
+│   ├── subscriptions/                   # index.blade.php, create.blade.php, edit.blade.php
+│   ├── payments/                        # index.blade.php & create.blade.php
+│   ├── analytics/                       # index.blade.php
+│   ├── welcome.blade.php                # Landing page
+│   ├── dashboard.blade.php              # Halaman utama setelah login
+│   └── edit-profile.blade.php           # Edit profil, ganti password, & hapus akun
+└── routes/
+    └── web.php                          # Definisi seluruh rute aplikasi
 ```
 
 ---
@@ -90,9 +117,9 @@ langganin/
 ## Cara Menjalankan Lokal
 
 ### Prasyarat
-- **PHP** `8.2` atau `8.3+`
+- **PHP** `8.3+` (atau `8.4+` jika memakai `vendor/` terkunci yang memeriksa `>= 8.4.1`)
 - **Composer**
-- **MySQL** (XAMPP)
+- **MySQL** (XAMPP / Laragon)
 - **Git**
 
 ### Langkah Instalasi
@@ -114,7 +141,7 @@ langganin/
    php artisan key:generate
    ```
 
-4. **Konfigurasi database di `.env`**
+4. **Konfigurasi database & session di `.env`**
    ```env
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
@@ -122,6 +149,8 @@ langganin/
    DB_DATABASE=db_langganin
    DB_USERNAME=root
    DB_PASSWORD=
+
+   SESSION_DRIVER=file
    ```
 
 5. **Jalankan migrasi & seeder**
@@ -160,7 +189,7 @@ Tim menggunakan standar **Conventional Commits** agar riwayat perubahan rapi dan
 
 Contoh:
 ```bash
-git commit -m "docs: add complete GitHub README for Langganin"
+git commit -m "docs: update README to match simplified MVC code"
 ```
 
 ---
