@@ -20,7 +20,7 @@ class Subscription extends Model
     ];
 
     protected $casts = [
-        'price' => 'decimal:2',
+        'price' => 'integer',
         'start_date' => 'date',
         'next_due_date' => 'date',
     ];
@@ -48,7 +48,7 @@ class Subscription extends Model
     // Harga per bulan: tagihan tahunan dibagi 12
     public function getMonthlyCostAttribute(): float
     {
-        $cost = $this->billing_cycle === 'yearly' ? $this->price / 12 : $this->price;
+        $cost = $this->billing_cycle === 'tahunan' ? $this->price / 12 : $this->price;
         return round((float) $cost, 2);
     }
 }

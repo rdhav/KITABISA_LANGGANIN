@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PaymentMethodController;
@@ -16,7 +18,7 @@ Route::post('/login', [AuthController::class, 'processLogin'])->name('login.proc
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'processRegister'])->name('register.process');
 
-Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/profile/edit', [AuthController::class, 'editProfile'])->name('profile.edit');
@@ -42,3 +44,7 @@ Route::post('/subscriptions', [SubscriptionController::class, 'store']);
 Route::get('/subscriptions/{id}/edit', [SubscriptionController::class, 'edit']);
 Route::put('/subscriptions/{id}', [SubscriptionController::class, 'update']);
 Route::delete('/subscriptions/{id}', [SubscriptionController::class, 'destroy']);
+
+Route::get('/payments', [PaymentController::class, 'index']);
+Route::get('/payments/create', [PaymentController::class, 'create']);
+Route::post('/payments', [PaymentController::class, 'store']);

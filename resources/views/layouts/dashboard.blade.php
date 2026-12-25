@@ -5,12 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title') - Langganin</title>
+    <link rel="icon" type="image/png" href="{{ asset('assets/img/brand/logo.png') }}">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
     <link href="{{ asset('assets/css/theme.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/app.css') }}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 
 
@@ -40,10 +43,7 @@
             </nav>
 
             <div class="mt-auto d-flex flex-column gap-1">
-                <div class="d-flex align-items-center gap-2 p-3 mb-2 rounded-4"
-                    style="background:var(--bg-main);border:1px solid var(--border-subtle)">
-                    <span class="icon-tile rounded-circle fw-bold"
-                        style="background:var(--accent-amber);color:var(--bg-main)">{{ strtoupper(substr(session('user_name'), 0, 1)) }}</span>
+                <div class="d-flex align-items-center p-3">
                     <span class="fw-bold small">{{ session('user_name') }}</span>
                 </div>
                 <a href="/profile/edit" class="menu-link {{ request()->is('profile*') ? 'active' : '' }}"><i

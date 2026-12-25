@@ -16,7 +16,7 @@ class Payment extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
+        'amount' => 'integer',
         'paid_at' => 'date',
     ];
 

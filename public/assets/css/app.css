@@ -198,6 +198,11 @@
     padding: 0;
 }
 
+.wallet-sm {
+    padding: 18px 20px;
+    border-radius: 16px;
+}
+
 .navbar-logo {
     height: 32px;
     width: auto;
@@ -255,6 +260,29 @@
 .badge-active {
     background: var(--status-active-bg);
     color: var(--status-active);
+}
+
+/* Tabel riwayat */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-primary);
+    --bs-table-border-color: var(--border-subtle);
+}
+
+.table th {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px 20px;
+}
+
+.table td {
+    padding: 14px 20px;
+}
+
+/* Kartu total di dashboard */
+.hero-card {
+    background: linear-gradient(135deg, #3a2c12, var(--bg-card));
 }
 
 @media (max-width: 991.98px) {

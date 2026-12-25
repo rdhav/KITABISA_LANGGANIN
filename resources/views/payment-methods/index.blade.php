@@ -63,41 +63,48 @@
             </div>
         </div>
 
-        {{-- KARTU METODE --}}
-        <div class="col-lg-8 d-flex flex-column gap-3">
+        {{-- KARTU METODE (dua kolom) --}}
+        <div class="col-lg-8">
             @if (count($methods) == 0)
-                <div class="card" data-aos="fade-up" data-aos-delay="100">
+                <div class="card" data-aos="fade-up">
                     <div class="card-body text-center py-5">
                         <h5 class="fw-bold">Belum ada metode pembayaran</h5>
                         <p class="text-soft mb-0">Tambahkan rekening atau e-wallet lewat form di sebelah kiri.</p>
                     </div>
                 </div>
             @else
-                @foreach ($methods as $i => $method)
-                    <div class="wallet {{ $method->type == 'bank' ? 'wallet-bank' : 'wallet-ewallet' }}" data-aos="fade-up"
-                        data-aos-delay="{{ min(($i + 1) * 100, 500) }}">
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <div class="d-flex align-items-center gap-3">
-                                @include('partials.logo', ['src' => $method->logo, 'name' => $method->name, 'size' => 44])
-                                <span class="fs-5 fw-bolder">{{ $method->name }}</span>
+                <div class="row g-3">
+                    @foreach ($methods as $i => $method)
+                        <div class="col-md-6" data-aos="fade-up" data-aos-delay="{{ min($i * 100, 500) }}">
+                            <div
+                                class="wallet wallet-sm {{ $method->type == 'bank' ? 'wallet-bank' : 'wallet-ewallet' }} h-100 d-flex flex-column">
+
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        @include('partials.logo', ['src' => $method->logo, 'name' => $method->name, 'size' => 40])
+                                        <span class="fs-6 fw-bolder">{{ $method->name }}</span>
+                                    </div>
+                                    <span class="badge rounded-pill"
+                                        style="background:rgba(255,255,255,.2)">{{ $method->type == 'bank' ? 'Bank' : 'E-wallet' }}</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-end mt-auto gap-3">
+                                    <span class="small">{{ $method->account_note ?: '-' }}</span>
+                                    <span class="d-flex gap-3 small">
+                                        <a href="/payment-methods/{{ $method->id }}/edit">Ubah</a>
+                                        <form action="/payment-methods/{{ $method->id }}" method="POST"
+                                            onsubmit="return confirm('Hapus metode {{ $method->name }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit">Hapus</button>
+                                        </form>
+                                    </span>
+                                </div>
+
                             </div>
-                            <span class="badge rounded-pill"
-                                style="background:rgba(255,255,255,.2)">{{ $method->type == 'bank' ? 'Bank' : 'E-wallet' }}</span>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span>{{ $method->account_note ?: '-' }}</span>
-                            <span class="d-flex gap-3">
-                                <a href="/payment-methods/{{ $method->id }}/edit">Ubah</a>
-                                <form action="/payment-methods/{{ $method->id }}" method="POST"
-                                    onsubmit="return confirm('Hapus metode {{ $method->name }}?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit">Hapus</button>
-                                </form>
-                            </span>
-                        </div>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
             @endif
         </div>
 
