@@ -8,13 +8,15 @@
         Lanjutkan mencatat langgananmu.
     </p>
 
-    @php
-        $loginAction = Route::has('login.process')
-            ? route('login.process')
-            : (Route::has('login') ? route('login') : '#');
-    @endphp
+    {{-- Pesan sukses (setelah daftar akun, logout, atau hapus akun) --}}
+    @if (session('success'))
+        <div class="rounded-3 px-3 py-2 mb-3 small"
+            style="background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.3);color:#34d399;">
+            {{ session('success') }}
+        </div>
+    @endif
 
-    <form method="POST" action="{{ $loginAction }}">
+    <form method="POST" action="/login">
         @csrf
 
         <div class="mb-3">
@@ -43,6 +45,6 @@
 
     <p class="text-center small mt-4 mb-0" style="color: var(--text-muted);">
         Belum punya akun?
-        <a href="{{ Route::has('register') ? route('register') : '#' }}" class="auth-link">Daftar</a>
+        <a href="/register" class="auth-link">Daftar</a>
     </p>
 @endsection

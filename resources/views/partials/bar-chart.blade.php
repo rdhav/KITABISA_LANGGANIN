@@ -15,11 +15,13 @@ true]) --}}
 
 @if (!empty($fill))
     <div style="position:relative;flex:1 1 auto;min-height:{{ $height }}px">
-@else
-        <div style="position:relative;height:{{ $height }}px">
-    @endif
         <canvas id="{{ $chartId }}" style="position:absolute;top:0;left:0"></canvas>
     </div>
+@else
+    <div style="position:relative;height:{{ $height }}px">
+        <canvas id="{{ $chartId }}" style="position:absolute;top:0;left:0"></canvas>
+    </div>
+@endif
 
     <script>
         // Singkat angka sumbu: 200000 jadi '200 rb', 1200000 jadi '1,2 jt'

@@ -70,7 +70,7 @@
                             <label for="price" class="form-label">Harga (Rp)</label>
                             <input type="number" name="price" id="price" step="1" min="1"
                                 class="form-control @error('price') is-invalid @enderror"
-                                value="{{ old('price', is_null($subscription->price) ? '' : (int) $subscription->price) }}"
+                                value="{{ old('price', $subscription->price) }}"
                                 oninput="updatePreview()">
                             @error('price')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -151,16 +151,14 @@
             <div class="card" data-aos="fade-up" data-aos-delay="200">
                 <div class="card-body">
                     <h5 class="fw-bold mb-3">Pembayaran terakhir</h5>
-                    @if (count($payments) == 0)
+                    @forelse ($payments as $payment)
+                        <div class="row-item d-flex justify-content-between py-2">
+                            <span class="text-soft small">{{ $payment->paid_at->translatedFormat('d M Y') }}</span>
+                            <span class="fw-bold small">Rp {{ number_format($payment->amount, 0, ',', '.') }}</span>
+                        </div>
+                    @empty
                         <p class="text-soft mb-0">Belum ada pembayaran untuk langganan ini.</p>
-                    @else
-                        @foreach ($payments as $payment)
-                            <div class="row-item d-flex justify-content-between py-2">
-                                <span class="text-soft small">{{ $payment->paid_at->translatedFormat('d M Y') }}</span>
-                                <span class="fw-bold small">Rp {{ number_format($payment->amount, 0, ',', '.') }}</span>
-                            </div>
-                        @endforeach
-                    @endif
+                    @endforelse
                     <a href="/payments" class="link-amber d-inline-block mt-3 small">Lihat riwayat</a>
                 </div>
             </div>

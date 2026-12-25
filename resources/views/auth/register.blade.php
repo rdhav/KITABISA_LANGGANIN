@@ -8,13 +8,7 @@
         Mulai catat langganan digitalmu dalam satu layar.
     </p>
 
-    @php
-        $registerAction = Route::has('register.process')
-            ? route('register.process')
-            : (Route::has('register') ? route('register') : '#');
-    @endphp
-
-    <form method="POST" action="{{ $registerAction }}">
+    <form method="POST" action="/register">
         @csrf
 
         <div class="mb-3">
@@ -62,6 +56,6 @@
 
     <p class="text-center small mt-4 mb-0" style="color: var(--text-muted);">
         Sudah punya akun?
-        <a href="{{ Route::has('login') ? route('login') : '#' }}" class="auth-link">Masuk</a>
+        <a href="/login" class="auth-link">Masuk</a>
     </p>
 @endsection

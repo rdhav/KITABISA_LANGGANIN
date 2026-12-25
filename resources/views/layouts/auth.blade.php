@@ -260,7 +260,7 @@
         <!-- Sisi Kiri -->
         <section class="auth-left">
             <div class="auth-left-inner" data-aos="fade-down" data-aos-duration="500">
-                <a href="{{ url('/') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+                <a href="/" class="d-inline-flex align-items-center gap-2 text-decoration-none">
                     <img src="{{ asset('assets/img/brand/logo.png') }}" alt="Logo Langganin" class="brand-logo">
                     <span class="fw-bold fs-5 text-white lh-1">Langganin</span>
                 </a>

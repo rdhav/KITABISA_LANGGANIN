@@ -2,44 +2,23 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Model
 {
-    use HasFactory, Notifiable;
+    // Nama tabel di database
+    protected $table = 'users';
 
-    protected function casts(): array
+    /**
+     * Method Raw Query di dalam Model:
+     * Mencari data user berdasarkan email menggunakan parameter binding (?)
+     * agar aman dari SQL Injection.
+     */
+    public static function findByEmail($email)
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
+        $users = DB::select("SELECT * FROM users WHERE email = ? LIMIT 1", [$email]);
 
-    public function categories()
-    {
-        return $this->hasMany(Category::class);
-    }
-
-    public function paymentMethods()
-    {
-        return $this->hasMany(PaymentMethod::class);
-    }
-
-    public function subscriptions()
-    {
-        return $this->hasMany(Subscription::class);
-    }
-
-    public function payments()
-    {
-        return $this->hasMany(Payment::class);
+        return !empty($users) ? $users[0] : null;
     }
 }

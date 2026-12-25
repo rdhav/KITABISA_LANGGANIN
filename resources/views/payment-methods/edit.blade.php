@@ -89,20 +89,18 @@
             <div class="card h-100">
                 <div class="card-body">
                     <h5 class="fw-bold mb-3">Dipakai oleh langganan</h5>
-                    @if (count($subscriptions) == 0)
-                        <p class="text-soft mb-0">Belum dipakai langganan mana pun.</p>
-                    @else
-                        @foreach ($subscriptions as $s)
-                            <div class="d-flex align-items-center gap-3 py-2">
-                                @include('partials.logo', ['src' => $s->logo, 'name' => $s->name, 'size' => 36])
-                                <div class="flex-grow-1">
-                                    <div class="fw-bold small">{{ $s->name }}</div>
-                                    <div class="text-soft" style="font-size:12px">{{ ucfirst($s->billing_cycle) }}</div>
-                                </div>
-                                <span class="fw-bold small">Rp {{ number_format($s->price, 0, ',', '.') }}</span>
+                    @forelse ($subscriptions as $s)
+                        <div class="d-flex align-items-center gap-3 py-2">
+                            @include('partials.logo', ['src' => $s->logo, 'name' => $s->name, 'size' => 36])
+                            <div class="flex-grow-1">
+                                <div class="fw-bold small">{{ $s->name }}</div>
+                                <div class="text-soft" style="font-size:12px">{{ ucfirst($s->billing_cycle) }}</div>
                             </div>
-                        @endforeach
-                    @endif
+                            <span class="fw-bold small">Rp {{ number_format($s->price, 0, ',', '.') }}</span>
+                        </div>
+                    @empty
+                        <p class="text-soft mb-0">Belum dipakai langganan mana pun.</p>
+                    @endforelse
                 </div>
             </div>
         </div>

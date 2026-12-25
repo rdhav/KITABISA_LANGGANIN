@@ -63,26 +63,31 @@
         <div class="card-body">
             <h5 class="fw-bold mb-3">Langganan termahal per bulan</h5>
 
-            @if (count($topSubscriptions) == 0)
-                <p class="text-soft mb-0">Belum ada langganan aktif.</p>
-            @else
-                @foreach ($topSubscriptions as $s)
-                    @php $percent = $topCost > 0 ? round($s->monthly_cost / $topCost * 100) : 0; @endphp
-                    <div class="row-item d-flex align-items-center gap-3 py-3">
-                        <span class="icon-tile rounded-circle fw-bold"
-                            style="width:30px;height:30px;background:rgba(245,166,35,.14);color:var(--accent-amber);font-size:13px">{{ $loop->iteration }}</span>
-                        @include('partials.logo', ['src' => $s->logo, 'name' => $s->name, 'size' => 36])
-                        <div class="fw-bold" style="min-width:160px">{{ $s->name }}</div>
-                        <div class="flex-grow-1">
-                            <div class="progress" style="height:10px;background:var(--border-subtle)">
-                                <div class="progress-bar" style="width:{{ $percent }}%;background:var(--accent-amber)"></div>
-                            </div>
-                        </div>
-                        <div class="fw-bold text-end" style="min-width:120px">Rp {{ number_format($s->monthly_cost, 0, ',', '.') }}
+            @forelse ($topSubscriptions as $s)
+                @php
+                    // Hitung persentase lebar progress bar dibanding langganan termahal
+                    if ($topCost > 0) {
+                        $percent = round($s->monthly_cost / $topCost * 100);
+                    } else {
+                        $percent = 0;
+                    }
+                @endphp
+                <div class="row-item d-flex align-items-center gap-3 py-3">
+                    <span class="icon-tile rounded-circle fw-bold"
+                        style="width:30px;height:30px;background:rgba(245,166,35,.14);color:var(--accent-amber);font-size:13px">{{ $loop->iteration }}</span>
+                    @include('partials.logo', ['src' => $s->logo, 'name' => $s->name, 'size' => 36])
+                    <div class="fw-bold" style="min-width:160px">{{ $s->name }}</div>
+                    <div class="flex-grow-1">
+                        <div class="progress" style="height:10px;background:var(--border-subtle)">
+                            <div class="progress-bar" style="width:{{ $percent }}%;background:var(--accent-amber)"></div>
                         </div>
                     </div>
-                @endforeach
-            @endif
+                    <div class="fw-bold text-end" style="min-width:120px">Rp {{ number_format($s->monthly_cost, 0, ',', '.') }}
+                    </div>
+                </div>
+            @empty
+                <p class="text-soft mb-0">Belum ada langganan aktif.</p>
+            @endforelse
         </div>
     </div>
 

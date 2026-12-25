@@ -104,16 +104,16 @@
 
     <nav class="navbar py-4" data-aos="fade-down" data-aos-duration="500">
         <div class="container">
-            <a href="{{ url('/') }}" class="d-flex align-items-center gap-2 text-decoration-none">
+            <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
                 <img src="{{ asset('assets/img/brand/logo.png') }}" alt="Logo Langganin" class="navbar-logo">
                 <span class="fw-bold fs-5 text-white lh-1">Langganin</span>
             </a>
 
             <div class="d-flex align-items-center gap-2">
-                <a href="{{ Route::has('login') ? route('login') : '#' }}" class="btn btn-ghost btn-sm px-3 py-2">
+                <a href="/login" class="btn btn-ghost btn-sm px-3 py-2">
                     Masuk
                 </a>
-                <a href="{{ Route::has('register') ? route('register') : '#' }}" class="btn btn-amber btn-sm px-3 py-2">
+                <a href="/register" class="btn btn-amber btn-sm px-3 py-2">
                     Daftar
                 </a>
             </div>
@@ -139,10 +139,10 @@
                 </p>
 
                 <div class="d-flex flex-wrap gap-3 mb-5" data-aos="fade-up" data-aos-delay="260">
-                    <a href="{{ Route::has('register') ? route('register') : '#' }}" class="btn btn-amber">
+                    <a href="/register" class="btn btn-amber">
                         Daftar sekarang
                     </a>
-                    <a href="{{ Route::has('login') ? route('login') : '#' }}" class="btn btn-ghost">
+                    <a href="/login" class="btn btn-ghost">
                         Masuk
                     </a>
                 </div>

@@ -6,32 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
-    protected $fillable = [
-        'user_id',
-        'subscription_id',
-        'payment_method_id',
-        'amount',
-        'paid_at',
-        'notes',
-    ];
+    // Menghubungkan Model ini ke tabel 'payments' di database
+    protected $table = 'payments';
 
+    // Ubah kolom tanggal menjadi objek tanggal agar bisa memakai format() di View
     protected $casts = [
-        'amount' => 'integer',
         'paid_at' => 'date',
     ];
-
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    public function subscription()
-    {
-        return $this->belongsTo(Subscription::class);
-    }
-
-    public function paymentMethod()
-    {
-        return $this->belongsTo(PaymentMethod::class);
-    }
 }

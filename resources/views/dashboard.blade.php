@@ -33,7 +33,9 @@
                             class="bi bi-bell"></i></span>
                     <div>
                         <div class="text-soft small">Jatuh tempo pekan ini</div>
-                        <div class="fs-3 fw-bolder">{{ count($dueSoon) }}</div>
+                        <div class="fs-3 fw-bolder">{{ count($dueSoon) }} <span class="fs-9 text-soft small">
+                                langganan</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -43,7 +45,8 @@
                             class="bi bi-pause-circle"></i></span>
                     <div>
                         <div class="text-soft small">Langganan nonaktif</div>
-                        <div class="fs-3 fw-bolder">{{ $inactiveCount }}</div>
+                        <div class="fs-3 fw-bolder">{{ $inactiveCount }} <span class="fs-9 text-soft small">
+                                langganan</span></div>
                     </div>
                 </div>
             </div>
@@ -56,31 +59,29 @@
             <div class="px-1 py-1 card h-100">
                 <div class="card-body">
                     <h5 class="fw-bold mb-3">Jadwal Pembayaran</h5>
-                    @if (count($dueSoon) == 0)
-                        <p class="text-soft mb-0">Tidak ada tagihan yang jatuh tempo dalam 7 hari ke depan.</p>
-                    @else
-                        @foreach ($dueSoon as $s)
-                            <div class="row-item d-flex align-items-center gap-3 py-3">
-                                @include('partials.logo', ['src' => $s->logo, 'name' => $s->name, 'size' => 44])
-                                <div class="flex-grow-1">
-                                    <div class="fw-bold">{{ $s->name }}</div>
-                                    <div class="text-soft small">{{ $s->next_due_date->translatedFormat('d M Y') }}</div>
-                                </div>
-                                <span class="badge-soft" style="background:var(--status-danger-bg);color:var(--status-danger)">
-                                    @if ($s->days_left < 0)
-                                        Terlambat {{ abs($s->days_left) }} hari
-                                    @elseif ($s->days_left == 0)
-                                        Hari ini
-                                    @else
-                                        {{ $s->days_left }} hari lagi
-                                    @endif
-                                </span>
-                                <span class="fw-bold">Rp {{ number_format($s->price, 0, ',', '.') }}</span>
-                                <a href="/payments/create?subscription={{ $s->id }}" class="btn btn-amber btn-sm">Catat
-                                    pembayaran</a>
+                    @forelse ($dueSoon as $s)
+                        <div class="row-item d-flex align-items-center gap-3 py-3">
+                            @include('partials.logo', ['src' => $s->logo, 'name' => $s->name, 'size' => 44])
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">{{ $s->name }}</div>
+                                <div class="text-soft small">{{ $s->next_due_date->translatedFormat('d M Y') }}</div>
                             </div>
-                        @endforeach
-                    @endif
+                            <span class="badge-soft" style="background:var(--status-danger-bg);color:var(--status-danger)">
+                                @if ($s->days_left < 0)
+                                    Terlambat {{ abs($s->days_left) }} hari
+                                @elseif ($s->days_left == 0)
+                                    Hari ini
+                                @else
+                                    {{ $s->days_left }} hari lagi
+                                @endif
+                            </span>
+                            <span class="fw-bold">Rp {{ number_format($s->price, 0, ',', '.') }}</span>
+                            <a href="/payments/create?subscription={{ $s->id }}" class="btn btn-amber btn-sm">Catat
+                                pembayaran</a>
+                        </div>
+                    @empty
+                        <p class="text-soft mb-0">Tidak ada tagihan yang jatuh tempo dalam 7 hari ke depan.</p>
+                    @endforelse
                 </div>
             </div>
         </div>
@@ -158,23 +159,21 @@
                         <h5 class="fw-bold mb-2">Riwayat Pembayaran</h5>
                         <a href="/payments" class="link-amber small">Lihat semua</a>
                     </div>
-                    @if (count($payments) == 0)
+                    @forelse ($payments as $payment)
+                        <div class="row-item d-flex align-items-center gap-3 py-3">
+                            @include('partials.logo', ['src' => $payment->subscription_logo, 'name' => $payment->subscription_name, 'size' => 36])
+                            <div class="flex-grow-1">
+                                <div class="fw-bold small">{{ $payment->subscription_name }}</div>
+                                <div class="text-soft" style="font-size:12px">{{ $payment->paid_at->translatedFormat('d M Y') }}
+                                    <span class="text-soft small" style="margin-left: 5px;">{{ $payment->method_name }}</span>
+                                </div>
+                            </div>
+                            <span class="fw-bold small">Rp {{ number_format($payment->amount, 0, ',', '.') }}</span>
+                        </div>
+                    @empty
                         <p class="text-soft mb-0">Belum ada pembayaran. <a href="/payments/create" class="link-amber">Catat
                                 pembayaran</a></p>
-                    @else
-                        @foreach ($payments as $payment)
-                            <div class="row-item d-flex align-items-center gap-3 py-3">
-                                @include('partials.logo', ['src' => $payment->subscription_logo, 'name' => $payment->subscription_name, 'size' => 36])
-                                <div class="flex-grow-1">
-                                    <div class="fw-bold small">{{ $payment->subscription_name }}</div>
-                                    <div class="text-soft" style="font-size:12px">{{ $payment->paid_at->translatedFormat('d M Y') }}
-                                        <span class="text-soft small" style="margin-left: 5px;">{{ $payment->method_name }}</span>
-                                    </div>
-                                </div>
-                                <span class="fw-bold small">Rp {{ number_format($payment->amount, 0, ',', '.') }}</span>
-                            </div>
-                        @endforeach
-                    @endif
+                    @endforelse
                 </div>
             </div>
         </div>
