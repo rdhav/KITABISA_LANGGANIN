@@ -22,7 +22,7 @@
 
 **Langganin** adalah aplikasi web pencatat langganan digital yang dirancang untuk membantu pengguna individu mengelola tagihan berlangganan rutin (seperti *streaming*, musik, penyimpanan *cloud*, atau aplikasi produktivitas) secara terstruktur per akun.
 
-Kode **Models**, **Controllers**, dan **Views** disusun secara sederhana dan eksplisit agar alur MVC, autentikasi *session* manual, validasi, operasi CRUD, serta transaksi database mudah dipahami saat presentasi dan *live coding*.
+Kode **Models**, **Controllers**, dan **Views** disusun secara sederhana dan eksplisit agar alur MVC, autentikasi *session* manual, validasi, operasi CRUD, serta transaksi database.
 
 ---
 
