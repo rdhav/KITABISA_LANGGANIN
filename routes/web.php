@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SubscriptionController;
@@ -48,3 +49,5 @@ Route::delete('/subscriptions/{id}', [SubscriptionController::class, 'destroy'])
 Route::get('/payments', [PaymentController::class, 'index']);
 Route::get('/payments/create', [PaymentController::class, 'create']);
 Route::post('/payments', [PaymentController::class, 'store']);
+
+Route::get('/analytics', [AnalyticsController::class, 'index']);
