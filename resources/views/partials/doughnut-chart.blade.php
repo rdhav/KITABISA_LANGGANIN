@@ -1,7 +1,6 @@
-{{-- Grafik donat dengan teks di tengah.
-Pakai: @include('partials.doughnut-chart', ['chartId' => 'categoryChart', 'labels' => $labels, 'totals' => $totals,
-'colors' => $colors, 'centerLabel' => 'Total per bulan', 'centerValue' => 'Rp 1.000.000']) --}}
-<div style="position:relative;width:300px;height:300px;margin:0 auto">
+{{-- Grafik donat dengan teks di tengah dan legenda di bawahnya.
+Parameter: $chartId, $labels, $totals, $colors, $centerLabel, $centerValue --}}
+<div class="doughnut-box">
     <canvas id="{{ $chartId }}"></canvas>
 
     {{-- Teks di tengah lingkaran --}}
@@ -11,23 +10,17 @@ Pakai: @include('partials.doughnut-chart', ['chartId' => 'categoryChart', 'label
     </div>
 </div>
 
+{{-- Legenda --}}
+<div class="mt-4">
+    @foreach ($labels as $i => $label)
+        <div class="d-flex align-items-center gap-2 py-2">
+            <span class="dot" style="background:{{ $colors[$i] }}"></span>
+            <span class="flex-grow-1 text-soft small">{{ $label }}</span>
+            <span class="fw-bold small">Rp {{ number_format($totals[$i], 0, ',', '.') }}</span>
+        </div>
+    @endforeach
+</div>
+
 <script>
-    new Chart(document.getElementById('{{ $chartId }}'), {
-        type: 'doughnut',
-        data: {
-            labels: {!! json_encode($labels) !!},
-            datasets: [{ data: {!! json_encode($totals) !!}, backgroundColor: {!! json_encode($colors) !!}, borderWidth: 0 }]
-        },
-        options: {
-            cutout: '70%',
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    callbacks: {
-                        label: function (item) { return item.label + ': Rp ' + item.raw.toLocaleString('id-ID'); }
-                    }
-                }
-            }
-        }
-    });
+    drawDoughnutChart('{{ $chartId }}', {!! json_encode($labels) !!}, {!! json_encode($totals) !!}, {!! json_encode($colors) !!});
 </script>

@@ -6,7 +6,7 @@
 
 @section('content')
 
-{{-- FORM EDIT (terisi data lama dengan old('name', $category->name), sama seperti edit-profile) --}}
+{{-- Form edit kategori (terisi data lama dengan old) --}}
 <div class="card mb-3" data-aos="fade-up"><div class="card-body">
   <form action="/categories/{{ $category->id }}" method="POST" class="row g-3">
     @csrf
@@ -44,11 +44,11 @@
 
 <div class="row g-3">
 
-  {{-- PRATINJAU --}}
+  {{-- Pratinjau kategori --}}
   <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
     <div class="card h-100"><div class="card-body">
       <h5 class="fw-bold mb-3">Pratinjau</h5>
-      <div class="d-flex flex-column gap-2 p-3 rounded-4" style="background:var(--bg-main);border:1px solid var(--border-subtle)">
+      <div class="d-flex flex-column gap-2 p-3 rounded-4 panel-dark">
         <div class="d-flex justify-content-between align-items-center">
           <span class="icon-tile" style="background:{{ $category->color }}22;color:{{ $category->color }}"><i class="bi bi-tag"></i></span>
           <span class="badge-soft">{{ count($subscriptions) }} langganan</span>
@@ -67,7 +67,7 @@
     </div></div>
   </div>
 
-  {{-- DAFTAR LAYANAN DI KATEGORI INI --}}
+  {{-- Daftar layanan di kategori ini --}}
   <div class="col-md-6" data-aos="fade-up" data-aos-delay="200">
     <div class="card h-100"><div class="card-body">
       <h5 class="fw-bold mb-3">Layanan di kategori ini</h5>
@@ -76,7 +76,7 @@
           @include('partials.logo', ['src' => $s->logo, 'name' => $s->name, 'size' => 36])
           <div class="flex-grow-1">
             <div class="fw-bold small">{{ $s->name }}</div>
-            <div class="text-soft" style="font-size:12px">{{ ucfirst($s->billing_cycle) }}{{ $s->status == 'nonaktif' ? ' (nonaktif)' : '' }}</div>
+            <div class="text-soft text-xs">{{ ucfirst($s->billing_cycle) }}{{ $s->status == 'nonaktif' ? ' (nonaktif)' : '' }}</div>
           </div>
           <span class="fw-bold small">Rp {{ number_format($s->price, 0, ',', '.') }}</span>
         </div>

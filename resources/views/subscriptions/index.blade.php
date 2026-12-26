@@ -10,7 +10,7 @@
 
 @section('content')
 
-    {{-- PILL KATEGORI (semua kategori tampil) + PENCARIAN --}}
+    {{-- Pill kategori (semua kategori tampil) dan pencarian --}}
     <div class="d-flex flex-wrap align-items-center gap-2 mb-4" data-aos="fade-up">
         <a href="/subscriptions" class="pill {{ !$categoryId ? 'active' : '' }}">Semua {{ $totalAll }}</a>
 
@@ -31,7 +31,7 @@
         </form>
     </div>
 
-    {{-- DAFTAR LANGGANAN --}}
+    {{-- Daftar langganan --}}
     @if (count($subscriptions) == 0)
         <div class="card" data-aos="fade-up">
             <div class="card-body text-center py-5">
@@ -71,10 +71,9 @@
                                 </small>
                             </div>
 
-                            <div class="d-flex justify-content-between align-items-center pt-3"
-                                style="border-top:1px solid var(--border-subtle)">
+                            <div class="d-flex justify-content-between align-items-center pt-3 divider-top">
                                 <div>
-                                    <div class="text-soft" style="font-size:12px">Jatuh tempo</div>
+                                    <div class="text-soft text-xs">Jatuh tempo</div>
                                     <div class="fw-bold small">{{ $subscription->next_due_date->translatedFormat('d M Y') }}</div>
                                 </div>
                                 @if ($subscription->status == 'aktif')

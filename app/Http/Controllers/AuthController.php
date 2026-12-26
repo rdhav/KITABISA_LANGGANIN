@@ -5,10 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Subscription;
 
 class AuthController extends Controller
 {
-    // ---------- TAMPILKAN FORM LOGIN ----------
+    // Tampilkan form login
     public function showLogin()
     {
         // Jika sudah login (ada session user_id), langsung arahkan ke dashboard
@@ -19,10 +20,10 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    // ---------- PROSES LOGIN (MANUAL SESSION) ----------
+    // Proses login dengan session manual
     public function processLogin(Request $request)
     {
-        // 1. Validasi input form login
+        // Validasi input form login
         $request->validate([
             'email' => 'required|email|max:255',
             'password' => 'required',
@@ -33,21 +34,11 @@ class AuthController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        // 2. Cari data user di database memakai method Raw Query di Model User
+        // Cari data user di database memakai method Raw Query di Model User
         $user = User::findByEmail($request->email);
 
-        // 3. Cek apakah password cocok (mendukung password hash maupun akun lama biasa)
-        $isValidPassword = false;
-        if ($user) {
-            if (Hash::check($request->password, $user->password)) {
-                $isValidPassword = true;
-            } elseif ($request->password === $user->password) {
-                $isValidPassword = true;
-            }
-        }
-
-        // 4. Jika user ditemukan DAN password cocok, simpan ke session
-        if ($user && $isValidPassword) {
+        // Jika user ditemukan dan password cocok dengan hash di database, simpan ke session
+        if ($user && Hash::check($request->password, $user->password)) {
             session([
                 'user_id' => $user->id,
                 'user_name' => $user->name,
@@ -56,13 +47,13 @@ class AuthController extends Controller
             return redirect('/dashboard');
         }
 
-        // 5. Jika gagal, kembalikan ke halaman login beserta pesan error
+        // Jika gagal, kembali ke halaman login beserta pesan error
         return back()
             ->with('error', 'Alamat email atau kata sandi salah!')
             ->withInput($request->only('email'));
     }
 
-    // ---------- TAMPILKAN FORM REGISTRASI ----------
+    // Tampilkan form registrasi
     public function showRegister()
     {
         // Jika sudah login, langsung arahkan ke dashboard
@@ -73,10 +64,10 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    // ---------- PROSES REGISTRASI (CREATE) ----------
+    // Proses registrasi user baru
     public function processRegister(Request $request)
     {
-        // 1. Validasi input form registrasi
+        // Validasi input form registrasi
         $request->validate([
             'name' => 'required|min:3|max:255',
             'email' => 'required|email|max:255|unique:users,email',
@@ -95,25 +86,25 @@ class AuthController extends Controller
             'password_confirmation' => 'Konfirmasi kata sandi',
         ]);
 
-        // 2. Cek kesesuaian kata sandi dan konfirmasi kata sandi
+        // Cek kesesuaian kata sandi dan konfirmasi kata sandi
         if ($request->password !== $request->password_confirmation) {
             return back()->withErrors([
                 'password_confirmation' => 'Konfirmasi kata sandi tidak cocok!',
             ])->withInput();
         }
 
-        // 3. Simpan data user baru ke database memakai Model Eloquent
+        // Simpan data user baru ke database memakai Model Eloquent
         $user = new User();
         $user->name = $request->name;
         $user->email = $request->email;
         $user->password = Hash::make($request->password);
         $user->save();
 
-        // 4. Arahkan ke halaman login dengan pesan sukses
+        // Arahkan ke halaman login dengan pesan sukses
         return redirect('/login')->with('success', 'Registrasi berhasil! Silakan masuk dengan akun kamu.');
     }
 
-    // ---------- PROSES LOGOUT (HAPUS SESSION) ----------
+    // Proses logout dengan menghapus session
     public function logout(Request $request)
     {
         // Hapus semua data session
@@ -122,7 +113,7 @@ class AuthController extends Controller
         return redirect('/login')->with('success', 'Anda telah berhasil keluar (logout).');
     }
 
-    // ---------- TAMPILKAN FORM EDIT PROFIL ----------
+    // Tampilkan form edit profil
     public function editProfile(Request $request)
     {
         $user = $this->sessionUser($request);
@@ -133,7 +124,7 @@ class AuthController extends Controller
         return view('edit-profile', compact('user'));
     }
 
-    // ---------- PROSES UPDATE PROFIL ----------
+    // Proses update profil
     public function updateProfile(Request $request)
     {
         $user = $this->sessionUser($request);
@@ -166,7 +157,7 @@ class AuthController extends Controller
         return redirect()->route('dashboard')->with('success', 'Profil berhasil diperbarui.');
     }
 
-    // ---------- PROSES GANTI PASSWORD ----------
+    // Proses ganti password
     public function updatePassword(Request $request)
     {
         $user = $this->sessionUser($request);
@@ -174,7 +165,7 @@ class AuthController extends Controller
             return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // 1. Validasi input form ganti password
+        // Validasi input form ganti password
         $request->validate([
             'current_password' => 'required',
             'new_password' => 'required|min:8',
@@ -186,31 +177,28 @@ class AuthController extends Controller
             'new_password_confirmation.required' => 'Konfirmasi password baru wajib diisi.',
         ]);
 
-        // 2. Cek apakah password lama sesuai
-        $isCurrentValid = Hash::check($request->current_password, $user->password)
-            || $request->current_password === $user->password;
-
-        if (!$isCurrentValid) {
+        // Cek apakah password lama sesuai
+        if (!Hash::check($request->current_password, $user->password)) {
             return back()->withErrors([
                 'current_password' => 'Password lama tidak sesuai.',
             ]);
         }
 
-        // 3. Cek kesesuaian password baru dan konfirmasinya
+        // Cek kesesuaian password baru dan konfirmasinya
         if ($request->new_password !== $request->new_password_confirmation) {
             return back()->withErrors([
                 'new_password_confirmation' => 'Konfirmasi password baru tidak cocok.',
             ]);
         }
 
-        // 4. Simpan password baru dalam bentuk hash
+        // Simpan password baru dalam bentuk hash
         $user->password = Hash::make($request->new_password);
         $user->save();
 
         return redirect()->route('dashboard')->with('success', 'Password berhasil diperbarui.');
     }
 
-    // ---------- PROSES HAPUS AKUN (DELETE) ----------
+    // Proses hapus akun
     public function destroyAccount(Request $request)
     {
         $user = $this->sessionUser($request);
@@ -218,7 +206,8 @@ class AuthController extends Controller
             return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // Hapus akun (semua data milik akun ikut terhapus karena cascadeOnDelete)
+        // Hapus langganan dulu (riwayat pembayarannya ikut terhapus), baru hapus akun karena kategori dan metode tidak boleh dihapus selama masih dipakai langganan
+        Subscription::where('user_id', $user->id)->delete();
         $user->delete();
 
         // Akhiri session yang aktif
@@ -228,7 +217,7 @@ class AuthController extends Controller
         return redirect('/login')->with('success', 'Akun berhasil dihapus.');
     }
 
-    // ---------- HELPER: AMBIL USER DARI SESSION ----------
+    // Helper untuk mengambil user dari session
     private function sessionUser(Request $request): ?User
     {
         $userId = $request->session()->get('user_id');

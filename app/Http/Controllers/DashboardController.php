@@ -12,28 +12,24 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // 1. Cek login session
+        // Cek login session
         $userId = session('user_id');
         if (!$userId) {
             return redirect('/login')->with('error', 'Akses ditolak! Silakan login terlebih dahulu.');
         }
 
-        // 2. Ambil data user dari database
+        // Ambil data user dan siapkan sapaan (maksimal 3 kata pertama dari nama)
         $user = User::find($userId);
         if (!$user) {
             session()->flush();
             return redirect('/login')->with('error', 'Akun tidak ditemukan. Silakan login kembali.');
         }
+        $nameParts = explode(' ', $user->name);
+        $greetingName = implode(' ', array_slice($nameParts, 0, 3));
 
-        // Ambil maksimal 3 kata pertama dari nama untuk sapaan di dashboard
-        $pecahNama = explode(' ', $user->name);
-        $tigaNama = implode(' ', array_slice($pecahNama, 0, 3));
-
-        // 3. Ambil semua langganan dan kategori milik user
+        // Hitung total pengeluaran dan jumlah langganan aktif/nonaktif
         $subscriptions = Subscription::where('user_id', $userId)->get();
-        $categories = Category::where('user_id', $userId)->get();
 
-        // 4. Hitung total pengeluaran per bulan, per tahun, jumlah aktif & nonaktif
         $monthlyTotal = 0;
         $yearlyTotal = 0;
         $activeCount = 0;
@@ -42,114 +38,106 @@ class DashboardController extends Controller
         foreach ($subscriptions as $s) {
             if ($s->status == 'aktif') {
                 $activeCount = $activeCount + 1;
-
-                if ($s->billing_cycle == 'tahunan') {
-                    // Tagihan tahunan dibagi 12 agar didapat biaya per bulan
-                    $monthlyTotal = $monthlyTotal + ($s->price / 12);
-                    $yearlyTotal = $yearlyTotal + $s->price;
-                } else {
-                    $monthlyTotal = $monthlyTotal + $s->price;
-                    $yearlyTotal = $yearlyTotal + ($s->price * 12);
-                }
+                $monthlyTotal = $monthlyTotal + $s->monthlyCost();
+                $yearlyTotal = $yearlyTotal + $s->yearlyCost();
             } else {
                 $inactiveCount = $inactiveCount + 1;
             }
         }
 
-        // 5. Ambil tagihan aktif yang jatuh tempo dalam 7 hari ke depan (termasuk yang terlambat)
-        $today = date('Y-m-d');
+        // Tagihan aktif yang jatuh tempo dalam 7 hari ke depan (termasuk yang terlambat)
         $limit = date('Y-m-d', strtotime('+7 days'));
-
         $dueSoon = Subscription::where('user_id', $userId)
             ->where('status', 'aktif')
             ->where('next_due_date', '<=', $limit)
             ->orderBy('next_due_date')
             ->get();
 
-        // Hitung selisih hari jatuh tempo (1 hari = 86400 detik)
         foreach ($dueSoon as $s) {
-            $selisihDetik = strtotime($s->next_due_date->format('Y-m-d')) - strtotime($today);
-            $s->days_left = (int) round($selisihDetik / 86400);
+            $s->days_left = $s->daysLeft();
         }
 
-        // 6. Hitung pengeluaran per bulan berdasarkan kategori (untuk grafik donat)
-        $categoryLabels = [];
-        $categoryTotals = [];
-        $categoryColors = [];
+        // Data grafik donat per kategori
+        $categoryData = Category::chartData($userId);
+        $categoryLabels = $categoryData['labels'];
+        $categoryTotals = $categoryData['totals'];
+        $categoryColors = $categoryData['colors'];
 
-        foreach ($categories as $category) {
-            $total = 0;
-
-            foreach ($subscriptions as $s) {
-                if ($s->category_id == $category->id && $s->status == 'aktif') {
-                    if ($s->billing_cycle == 'tahunan') {
-                        $total = $total + ($s->price / 12);
-                    } else {
-                        $total = $total + $s->price;
-                    }
-                }
-            }
-
-            if ($total > 0) {
-                $categoryLabels[] = $category->name;
-                $categoryTotals[] = round($total);
-                $categoryColors[] = $category->color;
-            }
-        }
-
-        // 7. Ambil maksimal 6 langganan untuk kartu ringkas
+        // Enam langganan untuk kartu ringkas (aktif dulu, lalu jatuh tempo terdekat)
         $latestSubscriptions = Subscription::where('user_id', $userId)
             ->orderBy('status')
             ->orderBy('next_due_date')
             ->take(6)
             ->get();
 
-        // 8. Ambil 5 pembayaran terakhir beserta nama langganan, logo, dan metode
-        $methods = PaymentMethod::where('user_id', $userId)->get();
+        // Lima pembayaran terakhir, lengkap dengan nama langganan, logo, dan metode
         $payments = Payment::where('user_id', $userId)
             ->orderBy('paid_at', 'desc')
             ->orderBy('id', 'desc')
             ->take(5)
             ->get();
 
+        $subscriptionById = []; // Array dengan kunci id supaya mudah dicari
+        foreach ($subscriptions as $s) {
+            $subscriptionById[$s->id] = $s;
+        }
+        $methodById = [];
+        foreach (PaymentMethod::where('user_id', $userId)->get() as $m) {
+            $methodById[$m->id] = $m;
+        }
+
         foreach ($payments as $payment) {
+            $subscription = $subscriptionById[$payment->subscription_id];
+            $method = $methodById[$payment->payment_method_id];
+
+            $payment->subscription_name = $subscription->name;
+            $payment->subscription_logo = $subscription->logo;
+            $payment->method_name = $method->name;
+        }
+
+        // Lima langganan dengan total pembayaran terbesar tahun ini
+        $yearPayments = Payment::where('user_id', $userId)
+            ->whereYear('paid_at', date('Y'))
+            ->get();
+
+        $topSubscriptions = [];
+        foreach ($subscriptions as $s) {
+            $total = 0;
+            foreach ($yearPayments as $p) {
+                if ($p->subscription_id == $s->id) {
+                    $total = $total + $p->amount;
+                }
+            }
+
+            if ($total > 0) {
+                $s->year_total = $total;
+                $topSubscriptions[] = $s;
+            }
+        }
+
+        // Jika belum ada pembayaran tahun ini, pakai langganan aktif terbesar per tahun
+        $topYearLabel = 'Terbesar tahun ' . date('Y');
+        if (count($topSubscriptions) == 0) {
+            $topYearLabel = 'Estimasi terbesar per tahun';
             foreach ($subscriptions as $s) {
-                if ($s->id == $payment->subscription_id) {
-                    $payment->subscription_name = $s->name;
-                    $payment->subscription_logo = $s->logo;
-                }
-            }
-
-            foreach ($methods as $m) {
-                if ($m->id == $payment->payment_method_id) {
-                    $payment->method_name = $m->name;
+                if ($s->status == 'aktif') {
+                    $s->year_total = $s->yearlyCost();
+                    $topSubscriptions[] = $s;
                 }
             }
         }
 
-        // 9. Hitung total pembayaran selama 6 bulan terakhir (untuk grafik batang)
-        $monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-        $chartLabels = [];
-        $chartValues = [];
+        // Urutkan dari yang terbesar dan ambil 5 teratas
+        $topYearSubscriptions = collect($topSubscriptions)->sortByDesc('year_total')->take(5)->values();
 
-        for ($i = 5; $i >= 0; $i--) {
-            $time = strtotime("first day of -$i month");
-            $year = date('Y', $time);
-            $month = date('n', $time);
+        // Data grafik batang pembayaran 6 bulan terakhir
+        $monthlyChart = Payment::lastSixMonths($userId);
+        $chartLabels = $monthlyChart['labels'];
+        $chartValues = $monthlyChart['values'];
 
-            $sum = Payment::where('user_id', $userId)
-                ->whereYear('paid_at', $year)
-                ->whereMonth('paid_at', $month)
-                ->sum('amount');
-
-            $chartLabels[] = $monthNames[$month - 1];
-            $chartValues[] = (int) $sum;
-        }
-
-        // Kirim semua data ke view dashboard.blade.php
         return view('dashboard', compact(
             'user',
-            'tigaNama',
+            'greetingName',
             'monthlyTotal',
             'yearlyTotal',
             'activeCount',
@@ -160,6 +148,8 @@ class DashboardController extends Controller
             'categoryColors',
             'latestSubscriptions',
             'payments',
+            'topYearSubscriptions',
+            'topYearLabel',
             'chartLabels',
             'chartValues'
         ));

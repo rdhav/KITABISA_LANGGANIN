@@ -10,16 +10,16 @@ use Illuminate\Support\Facades\DB;
 
 class PaymentController extends Controller
 {
-    // ---------- TAMPILKAN RIWAYAT PEMBAYARAN (READ) ----------
+    // Tampilkan riwayat pembayaran
     public function index()
     {
-        // 1. Cek login session
+        // Cek login session
         $userId = session('user_id');
         if (!$userId) {
             return redirect('/login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // 2. Ambil riwayat pembayaran, langganan, dan metode milik user
+        // Ambil riwayat pembayaran, langganan, dan metode milik user
         $payments = Payment::where('user_id', $userId)
             ->orderBy('paid_at', 'desc')
             ->orderBy('id', 'desc')
@@ -27,35 +27,39 @@ class PaymentController extends Controller
         $subscriptions = Subscription::where('user_id', $userId)->get();
         $methods = PaymentMethod::where('user_id', $userId)->get();
 
-        // 3. Pasangkan nama langganan, logo, dan nama metode ke tiap pembayaran
-        foreach ($payments as $payment) {
-            foreach ($subscriptions as $s) {
-                if ($s->id == $payment->subscription_id) {
-                    $payment->subscription_name = $s->name;
-                    $payment->subscription_logo = $s->logo;
-                }
-            }
+        // Simpan langganan dan metode dalam array dengan kunci id supaya mudah dicari
+        $subscriptionById = [];
+        foreach ($subscriptions as $s) {
+            $subscriptionById[$s->id] = $s;
+        }
+        $methodById = [];
+        foreach ($methods as $m) {
+            $methodById[$m->id] = $m;
+        }
 
-            foreach ($methods as $m) {
-                if ($m->id == $payment->payment_method_id) {
-                    $payment->method_name = $m->name;
-                }
-            }
+        // Tempel nama langganan, logo, dan nama metode ke tiap pembayaran
+        foreach ($payments as $payment) {
+            $subscription = $subscriptionById[$payment->subscription_id];
+            $method = $methodById[$payment->payment_method_id];
+
+            $payment->subscription_name = $subscription->name;
+            $payment->subscription_logo = $subscription->logo;
+            $payment->method_name = $method->name;
         }
 
         return view('payments.index', compact('payments'));
     }
 
-    // ---------- TAMPILKAN FORM CATAT PEMBAYARAN ----------
+    // Tampilkan form catat pembayaran
     public function create(Request $request)
     {
-        // 1. Cek login session
+        // Cek login session
         $userId = session('user_id');
         if (!$userId) {
             return redirect('/login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // 2. Ambil hanya langganan aktif dan semua metode pembayaran milik user
+        // Ambil hanya langganan aktif dan semua metode pembayaran milik user
         $subscriptions = Subscription::where('user_id', $userId)
             ->where('status', 'aktif')
             ->orderBy('name')
@@ -70,16 +74,16 @@ class PaymentController extends Controller
         return view('payments.create', compact('subscriptions', 'methods', 'selectedId'));
     }
 
-    // ---------- SIMPAN PEMBAYARAN (TRANSAKSI) ----------
+    // Simpan pembayaran dalam transaksi database
     public function store(Request $request)
     {
-        // 1. Cek login session
+        // Cek login session
         $userId = session('user_id');
         if (!$userId) {
             return redirect('/login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // 2. Validasi input
+        // Validasi input
         $request->validate([
             'subscription_id' => 'required',
             'amount' => 'required|integer|min:1',
@@ -100,7 +104,7 @@ class PaymentController extends Controller
             'notes' => 'Catatan',
         ]);
 
-        // 3. Pastikan langganan milik user ini dan berstatus aktif
+        // Pastikan langganan milik user ini dan berstatus aktif
         $subscription = Subscription::where('user_id', $userId)
             ->where('id', $request->subscription_id)
             ->first();
@@ -112,7 +116,7 @@ class PaymentController extends Controller
             return back()->withErrors(['subscription_id' => 'Langganan nonaktif tidak bisa dibayar.'])->withInput();
         }
 
-        // 4. Pastikan metode pembayaran milik user ini
+        // Pastikan metode pembayaran milik user ini
         $method = PaymentMethod::where('user_id', $userId)
             ->where('id', $request->payment_method_id)
             ->first();
@@ -121,11 +125,10 @@ class PaymentController extends Controller
             return back()->withErrors(['payment_method_id' => 'Metode pembayaran tidak valid.'])->withInput();
         }
 
-        // 5. Jalankan dua langkah sekaligus dalam transaksi database
-        //    (jika salah satu gagal, keduanya dibatalkan)
+        // Jalankan dua langkah sekaligus dalam transaksi database (jika salah satu gagal, keduanya dibatalkan)
         DB::beginTransaction();
         try {
-            // a. Simpan data pembayaran baru
+            // Simpan data pembayaran baru
             $payment = new Payment();
             $payment->user_id = $userId;
             $payment->subscription_id = $subscription->id;
@@ -135,7 +138,7 @@ class PaymentController extends Controller
             $payment->notes = $request->notes;
             $payment->save();
 
-            // b. Majukan tanggal jatuh tempo: bulanan +1 bulan, tahunan +1 tahun
+            // Majukan tanggal jatuh tempo: bulanan +1 bulan, tahunan +1 tahun
             if ($subscription->billing_cycle == 'bulanan') {
                 $subscription->next_due_date = $subscription->next_due_date->copy()->addMonthNoOverflow();
             } else {

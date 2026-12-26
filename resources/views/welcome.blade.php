@@ -11,93 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <link href="{{ asset('assets/css/welcome.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/theme.css') }}" rel="stylesheet">
-
-    <style>
-        html,
-        body {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-        }
-
-        .navbar-logo {
-            height: 32px;
-            width: auto;
-            object-fit: contain;
-            display: block;
-            margin-top: -10px
-        }
-
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background-color: rgba(245, 166, 35, 0.12);
-            color: var(--accent-amber);
-            border: 1px solid rgba(245, 166, 35, 0.22);
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-
-        .hero-badge-dot {
-            width: 7px;
-            height: 7px;
-            background-color: var(--accent-amber);
-            border-radius: 50%;
-        }
-
-        .hero-title {
-            font-size: clamp(2.5rem, 5vw, 3.75rem);
-            font-weight: 800;
-            line-height: 1.1;
-            letter-spacing: -0.03em;
-        }
-
-        .hero-subtitle {
-            color: var(--text-muted);
-            font-size: 1.05rem;
-            line-height: 1.6;
-            max-width: 440px;
-        }
-
-        .service-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 7px;
-            transition: border-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .service-icon:hover {
-            border-color: var(--border-hover);
-            transform: translateY(-2px);
-        }
-
-        .service-icon img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-        }
-
-        .hero-preview-img {
-            width: 100%;
-            max-width: 560px;
-            height: auto;
-            display: block;
-            margin-left: auto;
-            filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.45));
-        }
-    </style>
 </head>
 
 <body>
@@ -147,32 +62,24 @@
                     </a>
                 </div>
 
-                <div class="d-flex align-items-center gap-2 flex-wrap" data-aos="fade-up" data-aos-delay="580">
-                    <span data-aos="zoom-in" data-aos-delay="330">
-                        <span class="service-icon" title="Netflix">
-                            <img src="https://cdn.simpleicons.org/netflix/E50914" alt="Netflix">
+                @php
+                    // Nama layanan dan kode logo di cdn.simpleicons.org (nama/warna)
+                    $services = [
+                        ['Netflix', 'netflix/E50914'],
+                        ['Spotify', 'spotify/1DB954'],
+                        ['YouTube', 'youtube/FF0000'],
+                        ['Duolingo', 'duolingo/58CC02'],
+                        ['Google', 'google/4285F4'],
+                    ];
+                @endphp
+
+                <div class="d-flex align-items-center gap-2 flex-wrap" data-aos="fade-up" data-aos-delay="300">
+                    @foreach ($services as $i => $service)
+                        <span class="service-icon" title="{{ $service[0] }}" data-aos="zoom-in"
+                            data-aos-delay="{{ 350 + $i * 50 }}">
+                            <img src="https://cdn.simpleicons.org/{{ $service[1] }}" alt="{{ $service[0] }}">
                         </span>
-                    </span>
-                    <span data-aos="zoom-in" data-aos-delay="380">
-                        <span class="service-icon" title="Spotify">
-                            <img src="https://cdn.simpleicons.org/spotify/1DB954" alt="Spotify">
-                        </span>
-                    </span>
-                    <span data-aos="zoom-in" data-aos-delay="430">
-                        <span class="service-icon" title="YouTube">
-                            <img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube">
-                        </span>
-                    </span>
-                    <span data-aos="zoom-in" data-aos-delay="480">
-                        <span class="service-icon" title="Duolingo">
-                            <img src="https://cdn.simpleicons.org/duolingo/58CC02" alt="Duolingo">
-                        </span>
-                    </span>
-                    <span data-aos="zoom-in" data-aos-delay="530">
-                        <span class="service-icon" title="Google">
-                            <img src="https://cdn.simpleicons.org/google/4285F4" alt="Google">
-                        </span>
-                    </span>
+                    @endforeach
                 </div>
             </div>
 
@@ -185,14 +92,7 @@
     </main>
 
     <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
-    <script>
-        AOS.init({
-            duration: 650,
-            easing: 'ease-out-cubic',
-            once: true,
-            offset: 40,
-        });
-    </script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
 </body>
 
 </html>

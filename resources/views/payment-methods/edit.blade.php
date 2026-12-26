@@ -6,7 +6,7 @@
 
 @section('content')
 
-    {{-- FORM EDIT --}}
+    {{-- Form edit metode pembayaran --}}
     <div class="card mb-3" data-aos="fade-up">
         <div class="card-body">
             <form action="/payment-methods/{{ $method->id }}" method="POST" class="row g-3">
@@ -64,7 +64,7 @@
 
     <div class="row g-3">
 
-        {{-- PRATINJAU KARTU --}}
+        {{-- Pratinjau kartu --}}
         <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
             <div class="card h-100">
                 <div class="card-body">
@@ -75,8 +75,7 @@
                                 @include('partials.logo', ['src' => $method->logo, 'name' => $method->name, 'size' => 44])
                                 <span class="fs-5 fw-bolder">{{ $method->name }}</span>
                             </div>
-                            <span class="badge rounded-pill"
-                                style="background:rgba(255,255,255,.2)">{{ $method->type == 'bank' ? 'Bank' : 'E-wallet' }}</span>
+                            <span class="badge rounded-pill">{{ $method->type == 'bank' ? 'Bank' : 'E-wallet' }}</span>
                         </div>
                         <span>{{ $method->account_note ?: '-' }}</span>
                     </div>
@@ -84,7 +83,7 @@
             </div>
         </div>
 
-        {{-- LANGGANAN YANG MEMAKAI METODE INI --}}
+        {{-- Langganan yang memakai metode ini --}}
         <div class="col-md-6" data-aos="fade-up" data-aos-delay="200">
             <div class="card h-100">
                 <div class="card-body">
@@ -94,7 +93,7 @@
                             @include('partials.logo', ['src' => $s->logo, 'name' => $s->name, 'size' => 36])
                             <div class="flex-grow-1">
                                 <div class="fw-bold small">{{ $s->name }}</div>
-                                <div class="text-soft" style="font-size:12px">{{ ucfirst($s->billing_cycle) }}</div>
+                                <div class="text-soft text-xs">{{ ucfirst($s->billing_cycle) }}</div>
                             </div>
                             <span class="fw-bold small">Rp {{ number_format($s->price, 0, ',', '.') }}</span>
                         </div>

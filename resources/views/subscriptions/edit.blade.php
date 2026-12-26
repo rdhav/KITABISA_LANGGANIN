@@ -7,7 +7,7 @@
 @section('content')
     <div class="row g-3">
 
-        {{-- FORM EDIT (terisi data lama dengan old('field', $subscription->field)) --}}
+        {{-- Form edit langganan (terisi data lama dengan old) --}}
         <div class="col-lg-8" data-aos="fade-up">
             <div class="card">
                 <div class="card-body">
@@ -70,8 +70,7 @@
                             <label for="price" class="form-label">Harga (Rp)</label>
                             <input type="number" name="price" id="price" step="1" min="1"
                                 class="form-control @error('price') is-invalid @enderror"
-                                value="{{ old('price', $subscription->price) }}"
-                                oninput="updatePreview()">
+                                value="{{ old('price', $subscription->price) }}" oninput="updatePreview()">
                             @error('price')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -130,14 +129,14 @@
             </div>
         </div>
 
-        {{-- KOLOM KANAN: PRATINJAU + PEMBAYARAN TERAKHIR --}}
+        {{-- Kolom kanan: pratinjau dan pembayaran terakhir --}}
         <div class="col-lg-4 d-flex flex-column gap-3">
 
             <div class="card" data-aos="fade-up" data-aos-delay="100">
                 <div class="card-body">
                     <h5 class="fw-bold mb-1">Pratinjau</h5>
                     <p class="text-soft small">Begini tampilan langganan ini di daftar.</p>
-                    <div class="p-3 rounded-4" style="background:var(--bg-main);border:1px solid var(--border-subtle)">
+                    <div class="p-3 rounded-4 panel-dark">
                         <div class="d-flex align-items-center gap-3 mb-3">
                             <span id="previewLogo"></span>
                             <span class="fw-bold" id="previewName">{{ $subscription->name }}</span>
@@ -166,26 +165,5 @@
         </div>
     </div>
 
-    <script>
-        // Pratinjau langsung: dipanggil setiap kali nama, link logo, harga, atau siklus berubah
-        function updatePreview() {
-            var name = document.getElementById('name').value;
-            var logo = document.getElementById('logo').value;
-            var price = parseInt(document.getElementById('price').value) || 0;
-            var cycle = document.getElementById('billing_cycle').value;
-
-            document.getElementById('previewName').textContent = name || 'Nama layanan';
-            document.getElementById('previewPrice').textContent = 'Rp ' + price.toLocaleString('id-ID');
-            document.getElementById('previewCycle').textContent = cycle == 'tahunan' ? '/ tahun' : '/ bulan';
-
-            var box = document.getElementById('previewLogo');
-            if (logo) {
-                box.innerHTML = '<img src="' + logo + '" alt="Logo" class="logo-img" style="width:44px;height:44px">';
-            } else {
-                box.innerHTML = '<span class="logo-img logo-empty" style="width:44px;height:44px">' + (name.charAt(0).toUpperCase() || '?') + '</span>';
-            }
-        }
-
-        updatePreview();
-    </script>
+    <script src="{{ asset('assets/js/subscription-preview.js') }}"></script>
 @endsection

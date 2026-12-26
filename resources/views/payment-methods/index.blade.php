@@ -7,7 +7,7 @@
 @section('content')
     <div class="row g-3">
 
-        {{-- FORM TAMBAH --}}
+        {{-- Form tambah metode pembayaran --}}
         <div class="col-lg-4" data-aos="fade-up">
             <div class="card">
                 <div class="card-body">
@@ -63,7 +63,7 @@
             </div>
         </div>
 
-        {{-- KARTU METODE (dua kolom) --}}
+        {{-- Kartu metode pembayaran (dua kolom) --}}
         <div class="col-lg-8">
             @if (count($methods) == 0)
                 <div class="card" data-aos="fade-up">
@@ -84,13 +84,13 @@
                                         @include('partials.logo', ['src' => $method->logo, 'name' => $method->name, 'size' => 40])
                                         <span class="fs-6 fw-bolder">{{ $method->name }}</span>
                                     </div>
-                                    <span class="badge rounded-pill"
-                                        style="background:rgba(255,255,255,.2)">{{ $method->type == 'bank' ? 'Bank' : 'E-wallet' }}</span>
+                                    <span
+                                        class="badge rounded-pill badge-glass">{{ $method->type == 'bank' ? 'Bank' : 'E-wallet' }}</span>
                                 </div>
 
                                 <div class="d-flex justify-content-between align-items-end mt-auto gap-3">
                                     <span class="small">{{ $method->account_note ?: '-' }}</span>
-                                    <span class="d-flex gap-3 small">
+                                    <div class="d-flex gap-3 small">
                                         <a href="/payment-methods/{{ $method->id }}/edit">Ubah</a>
                                         <form action="/payment-methods/{{ $method->id }}" method="POST"
                                             onsubmit="return confirm('Hapus metode {{ $method->name }}?')">
@@ -98,7 +98,7 @@
                                             @method('DELETE')
                                             <button type="submit">Hapus</button>
                                         </form>
-                                    </span>
+                                    </div>
                                 </div>
 
                             </div>

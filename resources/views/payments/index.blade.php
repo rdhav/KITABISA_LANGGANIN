@@ -32,8 +32,8 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($payments as $payment)
-                            <tr>
+                        @foreach ($payments as $i => $payment)
+                            <tr data-aos="fade-up" data-aos-delay="{{ min($i * 100, 500) }}">
                                 <td>{{ $payment->paid_at->translatedFormat('d M Y') }}</td>
                                 <td>
                                     <div class="d-flex align-items-center gap-2">

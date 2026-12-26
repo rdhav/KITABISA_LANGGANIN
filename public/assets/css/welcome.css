@@ -1,0 +1,85 @@
+html,
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+.navbar-logo {
+    height: 32px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+    margin-top: -10px;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(245, 166, 35, 0.12);
+    color: var(--accent-amber);
+    border: 1px solid rgba(245, 166, 35, 0.22);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.hero-badge-dot {
+    width: 7px;
+    height: 7px;
+    background-color: var(--accent-amber);
+    border-radius: 50%;
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.hero-subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    line-height: 1.6;
+    max-width: 440px;
+}
+
+.service-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.service-icon:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+}
+
+.service-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.hero-preview-img {
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    display: block;
+    margin-left: auto;
+    filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.45));
+}

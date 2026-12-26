@@ -14,7 +14,7 @@
 
     <div class="row g-3">
 
-        {{-- FORM --}}
+        {{-- Form catat pembayaran --}}
         <div class="col-lg-8" data-aos="fade-up">
             <div class="card">
                 <div class="card-body">
@@ -95,7 +95,7 @@
             </div>
         </div>
 
-        {{-- RINGKASAN: JATUH TEMPO SEKARANG DAN BERIKUTNYA --}}
+        {{-- Ringkasan jatuh tempo sekarang dan berikutnya --}}
         <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
             <div class="card">
                 <div class="card-body">
@@ -104,10 +104,9 @@
                     <div class="text-soft small">Jatuh tempo sekarang</div>
                     <div class="fs-4 fw-bolder mb-3" id="dueNow">-</div>
 
-                    <div class="p-3 rounded-4 mb-3"
-                        style="background:rgba(245,166,35,.14);border:1px solid rgba(245,166,35,.4)">
-                        <div class="small" style="color:var(--text-muted)">Jatuh tempo berikutnya</div>
-                        <div class="fs-4 fw-bolder" id="dueNext" style="color:var(--accent-amber)">-</div>
+                    <div class="p-3 rounded-4 mb-3 panel-amber">
+                        <div class="small text-soft">Jatuh tempo berikutnya</div>
+                        <div class="fs-4 fw-bolder text-amber" id="dueNext">-</div>
                     </div>
 
                     <p class="text-soft small mb-0">Siklus bulanan memajukan jatuh tempo 1 bulan. Siklus tahunan
@@ -118,57 +117,5 @@
 
     </div>
 
-    <script>
-        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-
-        // Ubah objek tanggal menjadi teks seperti '22 Des 2026'
-        function formatDate(date) {
-            return date.getDate() + ' ' + months[date.getMonth()] + ' ' + date.getFullYear();
-        }
-
-        // Tambah bulan ke tanggal berformat '2026-12-22'.
-        // Jika tanggalnya tidak ada di bulan tujuan (31 Jan + 1 bulan), dipakai tanggal terakhir bulan itu.
-        function addMonths(dateString, count) {
-            var parts = dateString.split('-');
-            var year = parseInt(parts[0]);
-            var month = parseInt(parts[1]) - 1 + count;   // bulan di JavaScript mulai dari 0
-            var day = parseInt(parts[2]);
-            var lastDay = new Date(year, month + 1, 0).getDate();
-            if (day > lastDay) {
-                day = lastDay;
-            }
-            return new Date(year, month, day);
-        }
-
-        // Isi nominal dan metode dari langganan yang dipilih
-        function fillFromSubscription() {
-            var select = document.getElementById('subscription_id');
-            var option = select.options[select.selectedIndex];
-            if (option.value == '') {
-                return;
-            }
-            document.getElementById('amount').value = option.dataset.price;
-            document.getElementById('payment_method_id').value = option.dataset.method;
-        }
-
-        // Tampilkan jatuh tempo sekarang dan berikutnya
-        function updateSummary() {
-            var select = document.getElementById('subscription_id');
-            var option = select.options[select.selectedIndex];
-            if (option.value == '') {
-                document.getElementById('dueNow').textContent = '-';
-                document.getElementById('dueNext').textContent = '-';
-                return;
-            }
-            var count = option.dataset.cycle == 'tahunan' ? 12 : 1;
-            document.getElementById('dueNow').textContent = formatDate(addMonths(option.dataset.due, 0));
-            document.getElementById('dueNext').textContent = formatDate(addMonths(option.dataset.due, count));
-        }
-
-        // Saat halaman dibuka: kalau langganan sudah terpilih (dari dashboard) dan nominal masih kosong, isi otomatis
-        if (document.getElementById('amount').value == '') {
-            fillFromSubscription();
-        }
-        updateSummary();
-    </script>
+    <script src="{{ asset('assets/js/payment-form.js') }}"></script>
 @endsection

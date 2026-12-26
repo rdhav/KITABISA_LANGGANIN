@@ -10,11 +10,7 @@ class User extends Model
     // Nama tabel di database
     protected $table = 'users';
 
-    /**
-     * Method Raw Query di dalam Model:
-     * Mencari data user berdasarkan email menggunakan parameter binding (?)
-     * agar aman dari SQL Injection.
-     */
+    // Cari data user berdasarkan email memakai parameter binding (?) agar aman dari SQL Injection
     public static function findByEmail($email)
     {
         $users = DB::select("SELECT * FROM users WHERE email = ? LIMIT 1", [$email]);

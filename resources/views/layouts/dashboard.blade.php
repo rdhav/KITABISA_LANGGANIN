@@ -13,14 +13,28 @@
     <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
     <link href="{{ asset('assets/css/theme.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/app.css') }}" rel="stylesheet">
+
+    {{-- Chart.js dan fungsi grafik buatan sendiri --}}
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="{{ asset('assets/js/charts.js') }}"></script>
 </head>
 
-
 <body>
+    @php
+        // Menu sidebar: [alamat, awal alamat untuk penanda aktif, ikon, nama menu]
+        $menus = [
+            ['/dashboard', 'dashboard', 'house', 'Dashboard'],
+            ['/subscriptions', 'subscriptions', 'list-ul', 'Langganan'],
+            ['/payments', 'payments', 'credit-card', 'Pembayaran'],
+            ['/categories', 'categories', 'tag', 'Kategori'],
+            ['/payment-methods', 'payment-methods', 'wallet2', 'Metode pembayaran'],
+            ['/analytics', 'analytics', 'bar-chart', 'Analitik'],
+        ];
+    @endphp
+
     <div class="d-flex">
 
-        {{-- SIDEBAR --}}
+        {{-- Sidebar --}}
         <aside class="sidebar d-flex flex-column p-3" data-aos="fade-right" data-aos-duration="500">
             <a href="/dashboard" class="d-flex align-items-center gap-3 px-2 pb-4 mt-3 text-decoration-none">
                 <img src="{{ asset('assets/img/brand/logo.png') }}" alt="Logo Langganin" class="brand-logo">
@@ -28,35 +42,30 @@
             </a>
 
             <nav class="d-flex flex-column gap-1">
-                <a href="/dashboard" class="menu-link {{ request()->is('dashboard*') ? 'active' : '' }}"><i
-                        class="bi bi-house"></i> Dashboard</a>
-                <a href="/subscriptions" class="menu-link {{ request()->is('subscriptions*') ? 'active' : '' }}"><i
-                        class="bi bi-list-ul"></i> Langganan</a>
-                <a href="/payments" class="menu-link {{ request()->is('payments*') ? 'active' : '' }}"><i
-                        class="bi bi-credit-card"></i> Pembayaran</a>
-                <a href="/categories" class="menu-link {{ request()->is('categories*') ? 'active' : '' }}"><i
-                        class="bi bi-tag"></i> Kategori</a>
-                <a href="/payment-methods" class="menu-link {{ request()->is('payment-methods*') ? 'active' : '' }}"><i
-                        class="bi bi-wallet2"></i> Metode pembayaran</a>
-                <a href="/analytics" class="menu-link {{ request()->is('analytics*') ? 'active' : '' }}"><i
-                        class="bi bi-bar-chart"></i> Analitik</a>
+                @foreach ($menus as $menu)
+                    <a href="{{ $menu[0] }}" class="menu-link {{ request()->is($menu[1] . '*') ? 'active' : '' }}">
+                        <i class="bi bi-{{ $menu[2] }}"></i> {{ $menu[3] }}
+                    </a>
+                @endforeach
             </nav>
 
             <div class="mt-auto d-flex flex-column gap-1">
                 <div class="d-flex align-items-center p-3">
                     <span class="fw-bold small">{{ session('user_name') }}</span>
                 </div>
-                <a href="/profile/edit" class="menu-link {{ request()->is('profile*') ? 'active' : '' }}"><i
-                        class="bi bi-person"></i> Edit profil</a>
+                <a href="/profile/edit" class="menu-link {{ request()->is('profile*') ? 'active' : '' }}">
+                    <i class="bi bi-person"></i> Edit profil
+                </a>
                 <form action="/logout" method="POST">
                     @csrf
-                    <button type="submit" class="menu-link w-100 border-0 bg-transparent"
-                        style="color:var(--status-danger)"><i class="bi bi-box-arrow-right"></i> Keluar</button>
+                    <button type="submit" class="menu-link text-bad w-100 border-0 bg-transparent">
+                        <i class="bi bi-box-arrow-right"></i> Keluar
+                    </button>
                 </form>
             </div>
         </aside>
 
-        {{-- ISI HALAMAN --}}
+        {{-- Isi halaman --}}
         <main class="app-main flex-grow-1 p-4 p-xl-5">
             <div class="d-flex justify-content-between align-items-start mb-4" data-aos="fade-down"
                 data-aos-duration="500">
@@ -78,11 +87,10 @@
         </main>
 
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
-    <script>
-        AOS.init({ duration: 650, easing: 'ease-out-cubic', once: true, offset: 40 });
-    </script>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
 </body>
 
 </html>

@@ -8,7 +8,7 @@
 
     <div class="row g-3">
 
-        {{-- FORM EDIT PROFIL (Update) --}}
+        {{-- Form edit profil --}}
         <div class="col-lg-6" data-aos="fade-up">
             <div class="card h-100">
                 <div class="card-body">
@@ -47,7 +47,7 @@
             </div>
         </div>
 
-        {{-- FORM GANTI PASSWORD (Update) --}}
+        {{-- Form ganti password --}}
         <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
             <div class="card h-100">
                 <div class="card-body">
@@ -95,14 +95,15 @@
             </div>
         </div>
 
-        {{-- FORM HAPUS AKUN (Delete) --}}
+        {{-- Form hapus akun --}}
         <div class="col-12" data-aos="fade-up" data-aos-delay="200">
             <div class="card">
                 <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
                     <div>
-                        <h5 class="fw-bold mb-1" style="color:var(--status-danger)">Hapus akun</h5>
+                        <h5 class="fw-bold mb-1 text-bad">Hapus akun</h5>
                         <p class="text-soft small mb-0">
-                            Menghapus akun akan menghapus seluruh kategori, metode pembayaran, langganan, dan riwayat pembayaran secara permanen.
+                            Menghapus akun akan menghapus seluruh kategori, metode pembayaran, langganan, dan riwayat
+                            pembayaran secara permanen.
                         </p>
                     </div>
 
@@ -110,7 +111,7 @@
                         onsubmit="return confirm('Hapus akun dan seluruh data langganan Anda secara permanen?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-outline-danger fw-semibold px-4">Hapus akun</button>
+                        <button type="submit" class="btn btn-danger-ghost">Hapus akun</button>
                     </form>
                 </div>
             </div>
