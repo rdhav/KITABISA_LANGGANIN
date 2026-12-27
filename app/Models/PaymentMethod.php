@@ -6,6 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class PaymentMethod extends Model
 {
-    // Menghubungkan Model ini ke tabel 'payment_methods' di database
-    protected $table = 'payment_methods';
+    // Tabel: payment_methods (nama tabel dibaca otomatis dari nama model)
 }

@@ -7,8 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class User extends Model
 {
-    // Nama tabel di database
-    protected $table = 'users';
+    // Tabel: users (nama tabel dibaca otomatis dari nama model)
 
     // Cari data user berdasarkan email memakai parameter binding (?) agar aman dari SQL Injection
     public static function findByEmail($email)
